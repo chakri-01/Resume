@@ -3,90 +3,375 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="10 free professional resume designs — with and without photo. Edit online, download as Word (.docx), PDF, HTML or text. No sign-up, no watermarks, no cost.">
-  <title>Unlimited Resume — 10 Free Resume Designs (With &amp; Without Photo)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2'%3E%3Crect x='4' y='2.5' width='16' height='19' rx='2'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="ResumeHealth — 20 free professional resume designs: 10 weighted for freshers (internships, hackathons, projects) and 10 for experienced professionals. Edit online and download as Word, PDF, HTML or text. No sign-up, no watermarks, no cost.">
+  <meta name="author" content="B.chakraphanidhar">
+  <meta name="owner" content="B.chakraphanidhar — chakraphanidharbellani@gmail.com">
+  <title>ResumeHealth — 20 Free Resume Designs for Freshers &amp; Experienced Professionals</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f4fd8' stroke-width='2'%3E%3Cpath d='M12 20.5s-7.5-4.6-9.3-9A5.3 5.3 0 0 1 12 6.7a5.3 5.3 0 0 1 9.3 4.8c-1.8 4.4-9.3 9-9.3 9Z'/%3E%3Cpath d='M7 12h2.5l1.4-2.6 2.1 5 1.4-2.4H17' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/newsreader-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="intro-open">
+  <!-- Opening animation / welcome splash -->
+  <div class="intro-overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome to ResumeHealth">
+    <div class="intro-content">
+      <div class="intro-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path class="intro-heart" d="M32 55S11 42 6.5 29.5A13.5 13.5 0 0 1 32 18.5a13.5 13.5 0 0 1 25.5 11C53 42 32 55 32 55Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path class="intro-pulse" d="M17 32h8l4-8 6 16 4-8h8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="intro-kicker">A free resume builder by B.chakraphanidhar</p>
+      <h1 class="intro-title" aria-label="ResumeHealth">
+        <span class="intro-word word-1">Resume</span><span class="intro-word word-2">Health</span>
+      </h1>
+      <p class="intro-tagline">Twenty recruiter-ready resume designs — <strong>10 weighted for freshers</strong> and <strong>10 for experienced professionals</strong>. Free, private and instant.</p>
+      <ul class="intro-chips" aria-label="What's inside ResumeHealth">
+        <li>10 fresher designs</li>
+        <li>10 experienced designs</li>
+        <li>Word, PDF, HTML &amp; text</li>
+        <li>Free, no sign-up</li>
+      </ul>
+      <div class="intro-actions">
+        <a class="btn btn-primary btn-lg intro-action" id="intro-start" href="#editor">Build my resume</a>
+        <a class="btn btn-secondary btn-lg intro-action" id="intro-explore" href="#designs">Explore the 20 designs</a>
+      </div>
+      <p class="intro-owner">Designed &amp; owned by <strong>B.chakraphanidhar</strong><span class="intro-owner-sep" aria-hidden="true"> &middot; </span><a href="mailto:chakraphanidharbellani@gmail.com">chakraphanidharbellani@gmail.com</a></p>
+    </div>
+    <button type="button" class="intro-skip" id="intro-skip">Skip intro &rarr;</button>
+    <div class="intro-progress" aria-hidden="true"><span></span></div>
+  </div>
+
   <a class="skip-link" href="#editor">Skip to editor</a>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="Unlimited Resume home">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="4" y="2.5" width="16" height="19" rx="2" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span>Unlimited<span class="brand-light">Resume</span></span>
+      <a class="brand" href="#top" aria-label="ResumeHealth home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.5s-7.5-4.6-9.3-9A5.3 5.3 0 0 1 12 6.7a5.3 5.3 0 0 1 9.3 4.8c-1.8 4.4-9.3 9-9.3 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M7 12h2.5l1.4-2.6 2.1 5 1.4-2.4H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">Resume<span class="brand-light">Health</span></span>
+        <span class="brand-by">by B.chakraphanidhar</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#designs">Designs</a>
-        <a href="#editor">Editor</a>
+        <a href="#fresher-designs">Fresher</a>
+        <a href="#experienced-designs">Experienced</a>
         <a href="#templates">Templates</a>
-        <a href="#how-it-works">How it works</a>
         <a href="#faq">FAQ</a>
+        <button type="button" class="nav-about" id="about-open" aria-haspopup="dialog" aria-controls="about-modal" aria-label="About ResumeHealth and its owner">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg>
+          <span class="about-label">About</span>
+        </button>
+        <a class="nav-cta" href="#editor">Open editor <span aria-hidden="true">&rarr;</span></a>
       </nav>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
-      <div class="container hero-inner">
-        <p class="badge">10 Free Designs &bull; With &amp; Without Photo &bull; No Sign-up</p>
-        <h1>Resume designs that look like you paid for them</h1>
-        <p class="hero-text">
-          Choose from 6 clean text designs or 4 photo designs. Type your details once, switch styles anytime,
-          and download as Word, PDF, HTML, or text — all completely free.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#designs">Browse all 10 designs</a>
-          <a class="btn btn-secondary" href="#editor">Go straight to editor</a>
+      <div class="container">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="badge reveal"><span class="badge-dot" aria-hidden="true"></span><span>20 free designs</span><span class="badge-mid">&middot; Fresher &amp; experienced</span><span class="nowrap">&middot; No sign-up</span></p>
+            <h1 class="reveal">Build a resume that looks <em class="accent-word">healthy</em>, <span class="nowrap">hire-ready</span>, and truly yours.</h1>
+            <p class="hero-text reveal">
+              ResumeHealth gives freshers 10 designs that put <strong>internships, hackathons and projects</strong> first — and gives
+              experienced professionals 10 designs that lead with impact. Type your details once, switch styles whenever you like, and
+              download as Word, PDF, HTML or text. Free, and yours to keep.
+            </p>
+            <div class="hero-actions reveal">
+              <a class="btn btn-primary btn-lg" href="#editor">Start building — it's free <span aria-hidden="true">&rarr;</span></a>
+              <a class="btn btn-secondary btn-lg" href="#designs">Explore all 20 designs</a>
+            </div>
+            <ul class="hero-perks reveal" aria-label="Highlights">
+              <li>Free &amp; private</li>
+              <li>No sign-up</li>
+              <li>Works offline</li>
+              <li>Word, PDF, HTML &amp; TXT</li>
+            </ul>
+          </div>
+
+          <div class="hero-visual reveal" aria-hidden="true">
+            <div class="hv-wrap">
+              <div class="hv-back hv-back-a"></div>
+              <div class="hv-back hv-back-b"></div>
+              <div class="hv-main">
+                <div class="hv-head">
+                  <div class="hv-avatar">AM</div>
+                  <div class="hv-id">
+                    <div class="hv-name">Aarav Mehta</div>
+                    <div class="hv-role">Computer Science Graduate &middot; Aspiring Software Engineer</div>
+                  </div>
+                </div>
+                <div class="hv-contact"><span>aarav@email.com</span><span>+91 98765 43210</span><span>github.com/aarav</span></div>
+                <div class="hv-block hv-block-blue">
+                  <div class="hv-block-head"><span>Internships</span><em class="hv-tag">High weightage</em></div>
+                  <div class="hv-row"><span class="hv-row-title">Software Engineering Intern</span><span class="hv-row-meta">2025</span></div>
+                  <div class="hv-bar w-80"></div>
+                  <div class="hv-bar w-60"></div>
+                </div>
+                <div class="hv-block hv-block-violet">
+                  <div class="hv-block-head"><span>Hackathons &amp; Achievements</span><em class="hv-tag">High weightage</em></div>
+                  <div class="hv-row"><span class="hv-row-title">Winner — Smart India Hackathon</span><span class="hv-row-meta">2024</span></div>
+                  <div class="hv-bar w-70"></div>
+                </div>
+                <div class="hv-block">
+                  <div class="hv-block-head"><span>Projects</span></div>
+                  <div class="hv-row"><span class="hv-row-title">CampusConnect — student portal</span><span class="hv-row-meta">React, Node.js</span></div>
+                  <div class="hv-bar w-75"></div>
+                </div>
+                <div class="hv-chips"><span>React</span><span>Node.js</span><span>Python</span><span>SQL</span></div>
+              </div>
+
+              <div class="hv-chip hv-chip-health">
+                <svg viewBox="0 0 44 44">
+                  <defs>
+                    <linearGradient id="hvRingGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#1f4fd8"/>
+                      <stop offset="1" stop-color="#15171c"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="22" cy="22" r="18"/>
+                  <circle class="ring-fg" cx="22" cy="22" r="18"/>
+                </svg>
+                <div><strong>92%</strong><span>Resume health</span></div>
+              </div>
+              <div class="hv-chip hv-chip-weight">
+                <span class="hv-chip-icon hv-chip-icon-amber">&#9733;</span>
+                <div><strong>Internships weighted</strong><span>Fresher track</span></div>
+              </div>
+              <div class="hv-chip hv-chip-ats">
+                <span class="hv-chip-icon hv-chip-icon-green">&#10003;</span>
+                <div><strong>ATS-friendly</strong><span>Clean, parseable layout</span></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <p class="hero-note">Works offline &bull; A4 &amp; US Letter &bull; Unlimited downloads &amp; edits</p>
+
+        <div class="hero-stats reveal" aria-label="ResumeHealth at a glance">
+          <div><strong>10</strong><span>Fresher designs</span></div>
+          <div><strong>10</strong><span>Experienced designs</span></div>
+          <div><strong>4</strong><span>Export formats</span></div>
+          <div><strong>0</strong><span>Sign-ups or fees</span></div>
+        </div>
       </div>
     </section>
 
-    <section class="features" aria-label="Why this site">
+    <section class="features" aria-label="Why ResumeHealth">
       <div class="container feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon" aria-hidden="true">$</div>
-          <h2>Free of cost</h2>
-          <p>10 designs, every format, unlimited downloads. No trials, accounts, or watermarks.</p>
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 10.2v4.3c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.3M20.5 8v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Fresher-first weighting</h2>
+          <p>Internships, hackathons and projects are highlighted as high-impact sections — and carry extra weight in your live Resume health score.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon" aria-hidden="true">&#9998;</div>
-          <h2>One form, all designs</h2>
-          <p>Type your details once and switch styles anytime. Add a photo only if your design uses one.</p>
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <h2>20 real, editable designs</h2>
+          <p>Ten fresher layouts and ten experienced layouts — including photo versions — all built to look sharp on screen, in print and in Word.</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon" aria-hidden="true">&#8681;</div>
-          <h2>Instant download</h2>
-          <p>Export an editable Word file, a PDF, or an HTML/text file in your chosen design.</p>
+        <div class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2>Private &amp; instant</h2>
+          <p>Everything runs in your browser. Export an editable Word file, PDF, HTML or text file in your chosen design — no account needed.</p>
         </div>
       </div>
     </section>
 
     <section id="designs" class="designs-section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="eyebrow">Choose a design</p>
-            <h2>10 free designs, ready to use</h2>
-            <p class="section-sub">Every design is editable and downloadable in Word, PDF, HTML, and text. Click one to start — you can switch later without losing your details.</p>
+            <h2>20 free designs, ready to use</h2>
+            <p class="section-sub">Pick a track, then pick a look. Every design is editable and downloadable in Word, PDF, HTML, and text. Click one to start — you can switch later without losing your details.</p>
           </div>
         </div>
 
-        <h3 class="design-group-title">Without photo <span>6 clean text designs</span></h3>
+        <div class="audience-grid reveal">
+          <a class="audience-card audience-fresher" href="#fresher-designs">
+            <span class="audience-pill">For Freshers</span>
+            <h3>No job yet? Lead with your potential.</h3>
+            <p>10 designs built around <strong>internships, hackathons, projects and certifications</strong>. These sections get priority placement, highlighted styling and extra weightage.</p>
+            <span class="audience-link">See the 10 fresher designs &rarr;</span>
+          </a>
+          <a class="audience-card audience-experienced" href="#experienced-designs">
+            <span class="audience-pill">For Experienced Professionals</span>
+            <h3>Got experience? Lead with your impact.</h3>
+            <p>10 polished designs that put <strong>work history, leadership and measurable results</strong> first — including four photo layouts.</p>
+            <span class="audience-link">See the 10 experienced designs &rarr;</span>
+          </a>
+        </div>
+
+        <div class="gallery-toolbar reveal">
+          <div class="gallery-filter" role="group" aria-label="Filter resume designs">
+            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All <span>20</span></button>
+            <button type="button" class="filter-btn" data-filter="fresher" aria-pressed="false">Fresher <span>10</span></button>
+            <button type="button" class="filter-btn" data-filter="experienced" aria-pressed="false">Experienced <span>10</span></button>
+            <button type="button" class="filter-btn" data-filter="photo" aria-pressed="false">With photo <span>7</span></button>
+          </div>
+          <p class="filter-count" id="filter-count" role="status" aria-live="polite">Showing all 20 designs</p>
+        </div>
+
+        <h3 class="design-group-title" id="fresher-designs">
+          <span class="group-pill group-pill-fresher">For Freshers</span>
+          10 fresher resume designs
+          <span>Internships, hackathons &amp; projects weighted as high-impact</span>
+        </h3>
         <div class="design-grid">
           <div class="design-item">
-            <button type="button" class="design-card is-selected" data-design="modern" aria-pressed="true">
+            <button type="button" class="design-card is-selected" data-design="fresher-clean" aria-pressed="true">
+              <div class="design-thumb thumb-modern thumb-fresher-clean" aria-hidden="true">
+                <div class="th-name"></div><div class="th-title"></div><div class="th-rule"></div>
+                <div class="th-high-box"><i></i><i></i></div>
+                <div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Clean</strong><span class="design-tag">Most popular</span></div>
+              <span class="design-choose">✓ Selected design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-clean-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-classic" aria-pressed="false">
+              <div class="design-thumb thumb-classic thumb-fresher-classic" aria-hidden="true">
+                <div class="th-name center"></div><div class="th-title center"></div><div class="th-rule dark"></div>
+                <div class="th-high-box"><i></i><i></i></div>
+                <div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Classic</strong><span class="design-tag">ATS-friendly</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-classic-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-minimal" aria-pressed="false">
+              <div class="design-thumb thumb-minimal thumb-fresher-minimal" aria-hidden="true">
+                <div class="th-name thin"></div><div class="th-title faint"></div><div class="th-rule light"></div>
+                <div class="th-line"></div><div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Minimal</strong><span class="design-tag">Clean &amp; quiet</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-minimal-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-sidebar" aria-pressed="false">
+              <div class="design-thumb thumb-sidebar thumb-fresher-sidebar" aria-hidden="true">
+                <div class="th-side"><i></i><i></i><i></i><i></i></div>
+                <div class="th-side-main"><div class="th-name small"></div><div class="th-rule blue"></div><div class="th-high-box"><i></i><i></i></div><div class="th-line"></div><div class="th-line medium"></div></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Sidebar</strong><span class="design-tag">Two-column</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-sidebar-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-tech" aria-pressed="false">
+              <div class="design-thumb thumb-tech" aria-hidden="true">
+                <div class="th-tech-bar"></div>
+                <div class="th-name"></div><div class="th-title"></div><div class="th-rule"></div>
+                <div class="th-chip-row"><i></i><i></i><i></i></div>
+                <div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Tech</strong><span class="design-tag">Tech &amp; coding</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-tech-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-hackathon" aria-pressed="false">
+              <div class="design-thumb thumb-hack" aria-hidden="true">
+                <div class="th-name"></div><div class="th-title"></div><div class="th-rule"></div>
+                <div class="th-high-box"><i></i><i></i></div>
+                <div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Hackathon</strong><span class="design-tag">Hackathon-first</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-hackathon-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-creative" aria-pressed="false">
+              <div class="design-thumb thumb-creative thumb-fresher-creative" aria-hidden="true">
+                <div class="th-name teal"></div><div class="th-title orange"></div><div class="th-rule orange"></div>
+                <div class="th-high-box"><i></i><i></i></div>
+                <div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Creative</strong><span class="design-tag">Colorful</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-creative-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-photo-modern" aria-pressed="false">
+              <div class="design-thumb thumb-modern-photo thumb-fresher-photo" aria-hidden="true">
+                <div class="th-photo-row"><div><div class="th-name"></div><div class="th-title"></div></div><div class="th-photo"></div></div>
+                <div class="th-rule blue"></div>
+                <div class="th-high-box"><i></i><i></i></div>
+                <div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Photo</strong><span class="design-tag photo-tag">With photo</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-photo-modern-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-photo-sidebar" aria-pressed="false">
+              <div class="design-thumb thumb-sidebar-photo thumb-fresher-photo-sidebar" aria-hidden="true">
+                <div class="th-side"><div class="th-photo circle"></div><i></i><i></i><i></i></div>
+                <div class="th-side-main"><div class="th-name small"></div><div class="th-rule blue"></div><div class="th-high-box"><i></i><i></i></div><div class="th-line"></div><div class="th-line medium"></div></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Photo Sidebar</strong><span class="design-tag photo-tag">With photo</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-photo-sidebar-resume-template.docx" download>Download blank .docx</a>
+          </div>
+
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="fresher-photo-executive" aria-pressed="false">
+              <div class="design-thumb thumb-executive-photo thumb-fresher-photo-exec" aria-hidden="true">
+                <div class="th-band"><div class="th-photo-row"><div><div class="th-name light"></div><div class="th-title gold"></div></div><div class="th-photo square-gold"></div></div></div>
+                <div class="th-line short gold"></div><div class="th-line"></div><div class="th-line medium"></div>
+              </div>
+              <div class="design-meta"><strong>Fresher Photo Executive</strong><span class="design-tag photo-tag">With photo</span></div>
+              <span class="design-choose">Use this design</span>
+            </button>
+            <a class="design-blank" href="assets/templates/fresher-photo-executive-resume-template.docx" download>Download blank .docx</a>
+          </div>
+        </div>
+
+        <h3 class="design-group-title" id="experienced-designs">
+          <span class="group-pill group-pill-pro">For Experienced Professionals</span>
+          10 experienced resume designs
+          <span>Work experience, leadership &amp; measurable impact lead the page</span>
+        </h3>
+        <div class="design-grid">
+          <div class="design-item">
+            <button type="button" class="design-card" data-design="modern" aria-pressed="false">
               <div class="design-thumb thumb-modern" aria-hidden="true">
                 <div class="th-name"></div><div class="th-title"></div><div class="th-rule blue"></div>
                 <div class="th-line short blue"></div><div class="th-line"></div><div class="th-line"></div><div class="th-line medium"></div>
               </div>
               <div class="design-meta"><strong>Modern</strong><span class="design-tag">Most popular</span></div>
-              <span class="design-choose">✓ Selected design</span>
+              <span class="design-choose">Use this design</span>
             </button>
             <a class="design-blank" href="assets/templates/modern-resume-template.docx" download>Download blank .docx</a>
           </div>
@@ -150,10 +435,7 @@
             </button>
             <a class="design-blank" href="assets/templates/creative-resume-template.docx" download>Download blank .docx</a>
           </div>
-        </div>
 
-        <h3 class="design-group-title">With photo <span>4 designs with a profile picture</span></h3>
-        <div class="design-grid">
           <div class="design-item">
             <button type="button" class="design-card" data-design="modern-photo" aria-pressed="false">
               <div class="design-thumb thumb-modern-photo" aria-hidden="true">
@@ -209,24 +491,34 @@
 
     <section id="editor" class="editor-section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="eyebrow">Build your resume</p>
             <h2>Edit it your way</h2>
-            <p class="section-sub">Everything you type stays in your browser and is saved automatically. Switch between all 10 designs anytime without retyping.</p>
+            <p class="section-sub">Everything you type stays in your browser and is saved automatically. Pick a fresher or experienced design — the form adapts to show the sections that matter most for that stage of your career.</p>
           </div>
           <div class="editor-toolbar" role="group" aria-label="Editor tools">
             <label class="design-picker" for="design-select">Design:
               <select id="design-select" aria-label="Resume design">
-                <optgroup label="Without photo">
+                <optgroup label="Fresher designs (10)">
+                  <option value="fresher-clean">Fresher Clean</option>
+                  <option value="fresher-classic">Fresher Classic</option>
+                  <option value="fresher-minimal">Fresher Minimal</option>
+                  <option value="fresher-sidebar">Fresher Sidebar</option>
+                  <option value="fresher-tech">Fresher Tech</option>
+                  <option value="fresher-hackathon">Fresher Hackathon</option>
+                  <option value="fresher-creative">Fresher Creative</option>
+                  <option value="fresher-photo-modern">Fresher Photo</option>
+                  <option value="fresher-photo-sidebar">Fresher Photo Sidebar</option>
+                  <option value="fresher-photo-executive">Fresher Photo Executive</option>
+                </optgroup>
+                <optgroup label="Experienced designs (10)">
                   <option value="modern">Modern</option>
                   <option value="classic">Classic</option>
                   <option value="minimal">Minimal</option>
                   <option value="sidebar">Sidebar</option>
                   <option value="executive">Executive</option>
                   <option value="creative">Creative</option>
-                </optgroup>
-                <optgroup label="With photo">
                   <option value="modern-photo">Modern Photo</option>
                   <option value="classic-photo">Classic Photo</option>
                   <option value="sidebar-photo">Sidebar Photo</option>
@@ -237,6 +529,14 @@
             <button type="button" class="btn btn-ghost btn-sm" id="load-sample">Load example</button>
             <button type="button" class="btn btn-ghost btn-sm" id="clear-all">Clear all</button>
             <span class="save-status" id="save-status" role="status" aria-live="polite">Auto-saved</span>
+          </div>
+        </div>
+
+        <div class="mode-banner" id="mode-banner" data-mode="fresher">
+          <span class="mode-banner-icon" id="mode-banner-icon" aria-hidden="true">&#127793;</span>
+          <div>
+            <strong id="mode-banner-title">Fresher mode</strong>
+            <p id="mode-banner-text">Internships, hackathons and projects are weighted as high-impact sections and placed above the rest.</p>
           </div>
         </div>
 
@@ -255,7 +555,7 @@
                     <p class="hint">JPG, PNG, or WebP. Cropped to a square for you. Stored only in your browser.</p>
                   </div>
                 </div>
-                <p class="photo-notice" id="photo-notice" hidden>Your photo is saved — choose one of the 4 "With photo" designs to show it.</p>
+                <p class="photo-notice" id="photo-notice" hidden>Your photo is saved — choose one of the "With photo" designs to show it.</p>
               </fieldset>
 
               <fieldset class="form-section">
@@ -263,27 +563,27 @@
                 <div class="field-grid">
                   <div class="field full">
                     <label for="fullName">Full name</label>
-                    <input id="fullName" name="fullName" type="text" placeholder="Alex Morgan" maxlength="80">
+                    <input id="fullName" name="fullName" type="text" placeholder="Aarav Mehta" maxlength="80">
                   </div>
                   <div class="field full">
-                    <label for="jobTitle">Job title</label>
-                    <input id="jobTitle" name="jobTitle" type="text" placeholder="Product Designer" maxlength="80">
+                    <label for="jobTitle">Job title / headline</label>
+                    <input id="jobTitle" name="jobTitle" type="text" placeholder="Computer Science Graduate · Aspiring Software Engineer" maxlength="80">
                   </div>
                   <div class="field">
                     <label for="email">Email</label>
-                    <input id="email" name="email" type="text" placeholder="alex@email.com" maxlength="100">
+                    <input id="email" name="email" type="text" placeholder="aarav@email.com" maxlength="100">
                   </div>
                   <div class="field">
                     <label for="phone">Phone</label>
-                    <input id="phone" name="phone" type="text" placeholder="+1 (555) 123-4567" maxlength="40">
+                    <input id="phone" name="phone" type="text" placeholder="+91 98765 43210" maxlength="40">
                   </div>
                   <div class="field">
                     <label for="location">Location</label>
-                    <input id="location" name="location" type="text" placeholder="Austin, TX" maxlength="80">
+                    <input id="location" name="location" type="text" placeholder="Bengaluru, India" maxlength="80">
                   </div>
                   <div class="field">
-                    <label for="website">Website / LinkedIn</label>
-                    <input id="website" name="website" type="text" placeholder="linkedin.com/in/alexmorgan" maxlength="120">
+                    <label for="website">Website / LinkedIn / GitHub</label>
+                    <input id="website" name="website" type="text" placeholder="github.com/yourname" maxlength="120">
                   </div>
                 </div>
               </fieldset>
@@ -292,16 +592,56 @@
                 <legend>2. Professional summary</legend>
                 <div class="field">
                   <label for="summary">A short paragraph about you</label>
-                  <textarea id="summary" name="summary" rows="3" placeholder="Detail-oriented designer with 5+ years of experience building clear, accessible digital products." maxlength="700"></textarea>
+                  <textarea id="summary" name="summary" rows="3" placeholder="Final-year Computer Science graduate with two internships and five hackathons. I build accessible web apps and love turning ideas into working prototypes." maxlength="700"></textarea>
                   <p class="hint">2–3 sentences works best.</p>
                 </div>
               </fieldset>
 
-              <fieldset class="form-section">
-                <legend>3. Work experience</legend>
-                <div id="experience-list" class="repeat-list"></div>
-                <button type="button" class="btn btn-add" id="add-experience">+ Add another job</button>
-              </fieldset>
+              <!-- Fresher-only fields -->
+              <div id="fresher-fields" class="mode-fields">
+                <fieldset class="form-section">
+                  <legend>3. Internships, hackathons &amp; projects <span class="optional">(high weightage for freshers)</span></legend>
+
+                  <div class="subform">
+                    <div class="subform-head">
+                      <h3>Internships</h3>
+                      <span class="weight-chip weight-high">High weightage</span>
+                    </div>
+                    <p class="hint subform-hint">Real work experience of any length — put your strongest internship first.</p>
+                    <div id="internships-list" class="repeat-list"></div>
+                    <button type="button" class="btn btn-add" id="add-internship">+ Add internship</button>
+                  </div>
+
+                  <div class="subform">
+                    <div class="subform-head">
+                      <h3>Hackathons &amp; achievements</h3>
+                      <span class="weight-chip weight-high">High weightage</span>
+                    </div>
+                    <p class="hint subform-hint">Hackathon wins, rankings, coding contests, or standout competition projects.</p>
+                    <div id="hackathons-list" class="repeat-list"></div>
+                    <button type="button" class="btn btn-add" id="add-hackathon">+ Add hackathon</button>
+                  </div>
+
+                  <div class="subform">
+                    <div class="subform-head">
+                      <h3>Projects</h3>
+                      <span class="weight-chip weight-medium">Medium weightage</span>
+                    </div>
+                    <p class="hint subform-hint">Academic, personal or open-source projects — say what it does and what you used.</p>
+                    <div id="projects-list" class="repeat-list"></div>
+                    <button type="button" class="btn btn-add" id="add-project">+ Add project</button>
+                  </div>
+                </fieldset>
+              </div>
+
+              <!-- Experienced-only fields -->
+              <div id="experience-section" class="mode-fields">
+                <fieldset class="form-section">
+                  <legend>3. Work experience</legend>
+                  <div id="experience-list" class="repeat-list"></div>
+                  <button type="button" class="btn btn-add" id="add-experience">+ Add another job</button>
+                </fieldset>
+              </div>
 
               <fieldset class="form-section">
                 <legend>4. Education</legend>
@@ -310,15 +650,16 @@
               </fieldset>
 
               <fieldset class="form-section">
-                <legend>5. Skills &amp; extras</legend>
+                <legend>5. Skills, certifications &amp; extras</legend>
                 <div class="field">
                   <label for="skills">Skills</label>
-                  <input id="skills" name="skills" type="text" placeholder="UI design, Figma, HTML/CSS, User research" maxlength="400">
+                  <input id="skills" name="skills" type="text" placeholder="JavaScript, React, Python, SQL, Git, Communication" maxlength="400">
                   <p class="hint">Separate each skill with a comma.</p>
                 </div>
                 <div class="field">
-                  <label for="extras">Certifications, projects, or languages <span class="optional">(optional)</span></label>
-                  <textarea id="extras" name="extras" rows="3" placeholder="One item per line" maxlength="600"></textarea>
+                  <label for="extras">Certifications, awards &amp; extras <span class="optional">(optional)</span></label>
+                  <textarea id="extras" name="extras" rows="3" placeholder="Google Cloud Associate Engineer (2025)&#10;Winner — Smart India Hackathon (2024)&#10;Volunteer, coding club mentor" maxlength="600"></textarea>
+                  <p class="hint">Certifications, awards, leadership roles, volunteering or languages — one item per line.</p>
                 </div>
               </fieldset>
             </form>
@@ -327,11 +668,16 @@
           <!-- Live preview -->
           <div class="preview-panel">
             <div class="preview-bar">
-              <h3>Live preview <span class="preview-design-label" id="current-design-name">Modern</span></h3>
-              <a class="preview-blank-link" id="current-design-blank" href="assets/templates/modern-resume-template.docx" download>Blank .docx for this design</a>
+              <h3>Live preview <span class="preview-design-label" id="current-design-name">Fresher Clean</span></h3>
+              <div class="health-meter" id="health-meter" data-level="low" title="Live resume health score — weighted toward what matters most for the selected track">
+                <span class="health-label" id="health-label">Resume health</span>
+                <span class="health-track"><span class="health-fill" id="health-fill"></span></span>
+                <strong id="health-score">0%</strong>
+              </div>
+              <a class="preview-blank-link" id="current-design-blank" href="assets/templates/fresher-clean-resume-template.docx" download>Blank .docx for this design</a>
             </div>
 
-            <article class="resume-sheet theme-modern" id="resume-preview" aria-label="Resume preview"></article>
+            <article class="resume-sheet theme-fresher-clean is-fresher" id="resume-preview" aria-label="Resume preview"></article>
 
             <div class="download-bar" role="group" aria-label="Download your resume">
               <button type="button" class="btn btn-primary" id="download-docx">Download Word (.docx)</button>
@@ -339,7 +685,7 @@
               <button type="button" class="btn btn-secondary" id="download-html">Download .html</button>
               <button type="button" class="btn btn-secondary" id="download-txt">Download .txt</button>
             </div>
-            <p class="download-note">Tip: In the print dialog, choose "Save as PDF" to get a PDF file. No account needed.</p>
+            <p class="download-note">Before the file is saved, a quick feedback note is required — it is the only thing asked in return for keeping ResumeHealth free. In the print dialog, choose "Save as PDF" to get a PDF file.</p>
           </div>
         </div>
       </div>
@@ -347,27 +693,27 @@
 
     <section id="templates" class="templates-section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="eyebrow">Blank files</p>
             <h2>Prefer to edit offline?</h2>
-            <p class="section-sub">Download a blank template in the format you like. A blank Word file for each of the 10 designs (including photo placeholders) is linked in the design gallery above.</p>
+            <p class="section-sub">Download a blank template in the format you like. Every one of the 20 designs has its own blank Word file (including photo placeholders) linked in the gallery above.</p>
           </div>
         </div>
         <div class="template-grid">
-          <a class="template-card" href="assets/Unlimited-Resume-Template.docx" download>
+          <a class="template-card reveal" href="assets/Unlimited-Resume-Template.docx" download>
             <span class="file-tag">.DOCX</span>
             <h3>Microsoft Word</h3>
             <p>Formatted one-page layout with simple placeholders. Also works in Google Docs &amp; LibreOffice.</p>
             <span class="template-link">Download free &rarr;</span>
           </a>
-          <a class="template-card" href="assets/Unlimited-Resume-Template.html" download>
+          <a class="template-card reveal" href="assets/Unlimited-Resume-Template.html" download>
             <span class="file-tag">.HTML</span>
             <h3>Web / Editable document</h3>
             <p>Open in any browser, edit the text, and print to PDF. Clean and lightweight.</p>
             <span class="template-link">Download free &rarr;</span>
           </a>
-          <a class="template-card" href="assets/Unlimited-Resume-Template.txt" download>
+          <a class="template-card reveal" href="assets/Unlimited-Resume-Template.txt" download>
             <span class="file-tag">.TXT</span>
             <h3>Plain text</h3>
             <p>No formatting at all — perfect for pasting into any app or covering letter.</p>
@@ -379,16 +725,16 @@
 
     <section id="how-it-works" class="steps-section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="eyebrow">Simple by design</p>
-            <h2>Three steps to a ready resume</h2>
+            <h2>Three steps to a healthy resume</h2>
           </div>
         </div>
         <ol class="steps-grid">
-          <li><span class="step-num">1</span><h3>Pick a design</h3><p>Choose from 10 free styles — with or without a photo — or download a blank Word file.</p></li>
-          <li><span class="step-num">2</span><h3>Fill in your details</h3><p>Type once in the simple form, upload a photo if you like, and switch designs anytime.</p></li>
-          <li><span class="step-num">3</span><h3>Download &amp; send</h3><p>Save as Word, PDF, HTML, or text. Edit again anytime — it's unlimited and free.</p></li>
+          <li class="reveal"><span class="step-num">1</span><h3>Pick your track &amp; design</h3><p>Choose from 10 fresher styles weighted for internships and hackathons, or 10 experienced styles built around work impact.</p></li>
+          <li class="reveal"><span class="step-num">2</span><h3>Fill in your details</h3><p>Type once in the adaptive form, upload a photo if you like, and watch the live preview and Resume health score update.</p></li>
+          <li class="reveal"><span class="step-num">3</span><h3>Download &amp; send</h3><p>Save as Word, PDF, HTML, or text. Edit again anytime — it's unlimited and free.</p></li>
         </ol>
       </div>
     </section>
@@ -398,20 +744,32 @@
         <div>
           <p class="eyebrow">Good to know</p>
           <h2>Frequently asked questions</h2>
-          <p class="section-sub">Not sure which design to choose? Classic and Modern are safest for job applications; photo designs work well for creative and client-facing roles.</p>
+          <p class="section-sub">Not sure which design to choose? Fresher Clean, Fresher Classic and Fresher Minimal are safest for first jobs and internships; experienced candidates can lead with Modern or Executive.</p>
         </div>
         <div class="faq-list">
           <details>
-            <summary>Are all 10 designs really free?</summary>
-            <p>Yes. Every design — with or without photo — and every download on this site is completely free, with no account, subscription, or watermark.</p>
+            <summary>Are all 20 designs really free?</summary>
+            <p>Yes. Every design — fresher or experienced, with or without photo — and every download on ResumeHealth is completely free, with no account, subscription, or watermark.</p>
+          </details>
+          <details>
+            <summary>What makes the fresher designs different?</summary>
+            <p>The 10 fresher designs include <strong>Internships</strong>, <strong>Hackathons &amp; Achievements</strong> and <strong>Projects</strong> sections. Internships and hackathons are highlighted as high-impact sections, placed near the top, and weighted more heavily in your live Resume health score.</p>
           </details>
           <details>
             <summary>How do I add my photo?</summary>
-            <p>Upload a JPG, PNG, or WebP in the <strong>Profile photo</strong> box in the editor. It is automatically cropped to a square and appears in the 4 "With photo" designs, including Word, PDF, and HTML downloads.</p>
+            <p>Upload a JPG, PNG, or WebP in the <strong>Profile photo</strong> box in the editor. It is automatically cropped to a square and appears in the photo designs, including Word, PDF, and HTML downloads.</p>
           </details>
           <details>
-            <summary>Can I change the design after typing my details?</summary>
-            <p>Yes. Use the <strong>Design</strong> dropdown in the editor or pick another card in the gallery. Your text and photo stay exactly where they are.</p>
+            <summary>Can I switch between fresher and experienced designs?</summary>
+            <p>Yes. Use the <strong>Design</strong> dropdown in the editor or pick another card in the gallery. Your text and photo stay exactly where they are — the form simply switches to the fields that suit the selected track.</p>
+          </details>
+          <details>
+            <summary>Who owns ResumeHealth?</summary>
+            <p>ResumeHealth is designed, built and owned by <strong>B.chakraphanidhar</strong>. Questions, ideas or a note of thanks can go straight to <a href="mailto:chakraphanidharbellani@gmail.com">chakraphanidharbellani@gmail.com</a>.</p>
+          </details>
+          <details>
+            <summary>Why is feedback required before I download?</summary>
+            <p>ResumeHealth is free and looked after by one person. A quick star rating and a line of feedback before the file saves is the only thing asked in return — it shows what to fix and what to add next. If you close the feedback step, the download simply does not start. Nothing about your resume is sent; only your rating, your note, and an optional name.</p>
           </details>
           <details>
             <summary>Can I edit the files in Word or Google Docs?</summary>
@@ -419,15 +777,11 @@
           </details>
           <details>
             <summary>How do I get a PDF?</summary>
-            <p>Click "Print / Save as PDF" in the editor and choose <strong>Save as PDF</strong> in your browser's print window.</p>
-          </details>
-          <details>
-            <summary>Which design is best for online job applications?</summary>
-            <p><strong>Classic</strong>, <strong>Modern</strong>, and <strong>Minimal</strong> use a single column with standard headings, so applicant tracking systems (ATS) read them easily. Many countries also prefer resumes without a photo.</p>
+            <p>Click "Print / Save as PDF" in the editor, leave a quick feedback note when asked, then choose <strong>Save as PDF</strong> in your browser's print window.</p>
           </details>
           <details>
             <summary>Do you store or send my personal information?</summary>
-            <p>No. Everything runs locally in your browser. Your entries, chosen design, and photo are saved only in this browser's local storage.</p>
+            <p>Your resume never leaves your browser — entries, chosen design, and photo are saved only in this browser's local storage, and the files you download are generated on your device. The only thing sent anywhere is the feedback note you choose to submit (star rating, note, optional name), which goes to the owner's inbox so ResumeHealth can keep improving.</p>
           </details>
         </div>
       </div>
@@ -435,11 +789,106 @@
   </main>
 
   <footer class="site-footer">
+    <div class="container footer-cta">
+      <div>
+        <p class="footer-eyebrow">A note from the maker</p>
+        <h2>Ready to build a resume that feels like you?</h2>
+        <p class="footer-cta-text">Pick a design, fill in your details once, and download it free as Word, PDF, HTML or text. After your download, leave a quick feedback note — it keeps ResumeHealth free and improving.</p>
+      </div>
+      <a class="btn btn-primary btn-lg footer-cta-btn" href="#editor">Open the editor <span aria-hidden="true">&rarr;</span></a>
+    </div>
     <div class="container footer-inner">
-      <p><strong>Unlimited Resume</strong> &mdash; 10 free, editable resume designs for everyone.</p>
-      <p>No sign-up. No fees. Made to be edited.</p>
+      <div class="footer-brand">
+        <p><strong>ResumeHealth</strong> &mdash; 20 free, editable resume designs for freshers and experienced professionals.</p>
+        <p class="footer-tag">No sign-up. No fees. No watermarks. Built by hand, one page at a time.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#designs">Designs</a>
+        <a href="#editor">Editor</a>
+        <a href="#templates">Templates</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+        <button type="button" class="footer-link-btn" data-open-about>About the maker</button>
+        <button type="button" class="footer-link-btn" data-open-feedback>Send feedback</button>
+      </nav>
+      <div class="footer-owner">
+        <p>Owned &amp; built by <strong>B.chakraphanidhar</strong></p>
+        <p><a href="mailto:chakraphanidharbellani@gmail.com">chakraphanidharbellani@gmail.com</a></p>
+      </div>
     </div>
   </footer>
+
+  <!-- About the owner -->
+  <div class="modal" id="about-modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close the About dialog">&times;</button>
+      <p class="modal-eyebrow">About this site</p>
+      <h2 id="about-title">ResumeHealth is made by one person.</h2>
+      <div class="about-owner">
+        <span class="about-monogram" aria-hidden="true">B</span>
+        <div>
+          <strong>B.chakraphanidhar</strong>
+          <span>Owner, designer &amp; developer of ResumeHealth</span>
+        </div>
+      </div>
+      <p class="about-text">I built ResumeHealth so that freshers and experienced professionals could make a clean, honest resume without paying for a template or handing over their details. Every design here was drawn and coded by hand, and every file you download is yours to edit.</p>
+      <p class="about-text">Found a bug, want a new design, or simply want to say thanks? Write to me directly:</p>
+      <p class="about-email"><a href="mailto:chakraphanidharbellani@gmail.com?subject=ResumeHealth%20enquiry">chakraphanidharbellani@gmail.com</a></p>
+      <div class="modal-actions">
+        <a class="btn btn-primary" href="mailto:chakraphanidharbellani@gmail.com?subject=ResumeHealth%20enquiry">Email the owner</a>
+        <button type="button" class="btn btn-secondary" data-open-feedback>Send feedback</button>
+        <button type="button" class="btn btn-ghost" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback step — required before any download completes -->
+  <div class="modal" id="feedback-modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card feedback-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title" tabindex="-1">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close the feedback dialog">&times;</button>
+      <p class="modal-eyebrow" id="feedback-eyebrow">One last step</p>
+      <h2 id="feedback-title">Before your download, how did we do?</h2>
+      <p class="feedback-intro" id="feedback-intro">Your <strong id="feedback-format">resume</strong> is ready. Leave a star rating and a line of feedback — it is required to finish the download, and it keeps ResumeHealth free.</p>
+      <form id="feedback-form" novalidate>
+        <fieldset class="feedback-field">
+          <legend>Your rating <span class="required-mark">Required</span></legend>
+          <div class="star-line">
+            <div class="star-rate" id="star-rate">
+              <input type="radio" id="fb-star-5" name="feedback-rating" value="5" required>
+              <label for="fb-star-5" title="5 — Excellent"><span aria-hidden="true">&#9733;</span><span class="visually-hidden">5 stars — Excellent</span></label>
+              <input type="radio" id="fb-star-4" name="feedback-rating" value="4">
+              <label for="fb-star-4" title="4 — Good"><span aria-hidden="true">&#9733;</span><span class="visually-hidden">4 stars — Good</span></label>
+              <input type="radio" id="fb-star-3" name="feedback-rating" value="3">
+              <label for="fb-star-3" title="3 — Okay"><span aria-hidden="true">&#9733;</span><span class="visually-hidden">3 stars — Okay</span></label>
+              <input type="radio" id="fb-star-2" name="feedback-rating" value="2">
+              <label for="fb-star-2" title="2 — Needs work"><span aria-hidden="true">&#9733;</span><span class="visually-hidden">2 stars — Needs work</span></label>
+              <input type="radio" id="fb-star-1" name="feedback-rating" value="1">
+              <label for="fb-star-1" title="1 — Poor"><span aria-hidden="true">&#9733;</span><span class="visually-hidden">1 star — Poor</span></label>
+            </div>
+            <output class="star-output" id="feedback-rating-label" for="fb-star-1 fb-star-2 fb-star-3 fb-star-4 fb-star-5">Tap a star to rate</output>
+          </div>
+        </fieldset>
+        <div class="feedback-field">
+          <label for="feedback-message">Your feedback <span class="required-mark">Required</span></label>
+          <textarea id="feedback-message" name="feedback-message" rows="4" maxlength="600" required placeholder="What did you like? What could be better? A sentence or two is plenty."></textarea>
+        </div>
+        <div class="feedback-field">
+          <label for="feedback-name">Your name <span class="optional">(optional)</span></label>
+          <input id="feedback-name" name="feedback-name" type="text" maxlength="80" placeholder="So I know who to thank">
+        </div>
+        <p class="feedback-error" id="feedback-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" id="feedback-submit">Submit feedback &amp; download</button>
+          <button type="button" class="btn btn-ghost" id="feedback-cancel" data-close-modal>Cancel</button>
+        </div>
+        <p class="feedback-fine">Sent to <a href="mailto:chakraphanidharbellani@gmail.com">chakraphanidharbellani@gmail.com</a>. A copy stays in this browser until it is delivered. <span id="feedback-fine-note">Closing this window cancels the download.</span></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js"></script>
 </body>

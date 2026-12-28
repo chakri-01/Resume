@@ -1,60 +1,192 @@
-/* Unlimited Resume — 10 free designs (with & without photo), local-only editor and exports */
+/* ResumeHealth — 20 free resume designs (10 fresher + 10 experienced), local-only editor and exports.
+   Created & owned by B.chakraphanidhar. */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'unlimited-resume-v3';
+  const STORAGE_KEY = 'resumehealth-v1';
+  const LEGACY_KEYS = ['unlimited-resume-v3', 'unlimited-resume-v2', 'unlimited-resume-v1'];
   const TEXT_FIELDS = ['fullName', 'jobTitle', 'email', 'phone', 'location', 'website', 'summary', 'skills', 'extras'];
 
-  const BASE_THEMES = {
+  /* Visual tokens shared by preview, print, HTML export and DOCX export. */
+  const STYLE_THEMES = {
     modern: {
-      name: 'Modern', font: 'Calibri', accent: '#2563EB', heading: '#2563EB',
+      font: 'Calibri', accent: '#2563EB', heading: '#2563EB',
       nameColor: '#162033', titleColor: '#2563EB', muted: '#546276', body: '#243044',
       rule: '#D6E1F0', divider: '#2563EB', align: 'left',
       nameSize: 44, titleSize: 24, headingSize: 22, layout: 'standard'
     },
     classic: {
-      name: 'Classic', font: 'Georgia', accent: '#1F2937', heading: '#1F2937',
+      font: 'Georgia', accent: '#1F2937', heading: '#1F2937',
       nameColor: '#111827', titleColor: '#374151', muted: '#4B5563', body: '#1F2937',
       rule: '#374151', divider: '#1F2937', align: 'center',
       nameSize: 48, titleSize: 22, headingSize: 22, layout: 'standard'
     },
     minimal: {
-      name: 'Minimal', font: 'Calibri', accent: '#334155', heading: '#475569',
+      font: 'Calibri', accent: '#334155', heading: '#475569',
       nameColor: '#0F172A', titleColor: '#64748B', muted: '#64748B', body: '#334155',
       rule: '#E2E8F0', divider: '#CBD5E1', align: 'left',
       nameSize: 42, titleSize: 20, headingSize: 18, layout: 'standard'
     },
     sidebar: {
-      name: 'Sidebar', font: 'Calibri', accent: '#1E40AF', heading: '#1E40AF',
+      font: 'Calibri', accent: '#1E40AF', heading: '#1E40AF',
       nameColor: '#162033', titleColor: '#1E40AF', muted: '#475569', body: '#243044',
       rule: '#CBD5E1', divider: '#1E40AF', align: 'left',
       nameSize: 40, titleSize: 22, headingSize: 20, layout: 'sidebar'
     },
     executive: {
-      name: 'Executive', font: 'Georgia', accent: '#B48A3E', heading: '#8A6526',
+      font: 'Georgia', accent: '#B48A3E', heading: '#8A6526',
       nameColor: '#FFFFFF', titleColor: '#E5C992', muted: '#D7E0EC', body: '#243044',
       rule: '#E3D3B3', divider: '#B48A3E', align: 'left', band: '#16233A',
       nameSize: 46, titleSize: 22, headingSize: 22, layout: 'standard'
     },
     creative: {
-      name: 'Creative', font: 'Calibri', accent: '#0F766E', heading: '#0F766E',
+      font: 'Calibri', accent: '#0F766E', heading: '#0F766E',
       nameColor: '#134E4A', titleColor: '#EA580C', muted: '#546276', body: '#243044',
       rule: '#FED7AA', divider: '#F97316', align: 'left', accentBar: true,
       nameSize: 44, titleSize: 24, headingSize: 22, layout: 'standard'
+    },
+
+    /* ---------- Fresher-only visual styles ---------- */
+    'fresher-clean': {
+      font: 'Calibri', accent: '#0284C7', heading: '#0369A1',
+      nameColor: '#0C1B2A', titleColor: '#0284C7', muted: '#526377', body: '#1E293B',
+      rule: '#D6E8F5', divider: '#0284C7', align: 'left',
+      nameSize: 44, titleSize: 24, headingSize: 21, layout: 'standard',
+      highlight: '#0284C7', highlightBg: 'EAF6FD'
+    },
+    'fresher-classic': {
+      font: 'Georgia', accent: '#1E3A5F', heading: '#1E3A5F',
+      nameColor: '#101B2D', titleColor: '#475569', muted: '#526071', body: '#1F2937',
+      rule: '#CBD5E1', divider: '#1E3A5F', align: 'center',
+      nameSize: 46, titleSize: 22, headingSize: 21, layout: 'standard',
+      highlight: '#1E3A5F', highlightBg: 'EDF2F8'
+    },
+    'fresher-minimal': {
+      font: 'Calibri', accent: '#57534E', heading: '#3F3F46',
+      nameColor: '#18181B', titleColor: '#71717A', muted: '#71717A', body: '#27272A',
+      rule: '#E4E4E7', divider: '#A1A1AA', align: 'left',
+      nameSize: 42, titleSize: 20, headingSize: 18, layout: 'standard',
+      highlight: '#57534E', highlightBg: 'F4F4F5'
+    },
+    'fresher-sidebar': {
+      font: 'Calibri', accent: '#4338CA', heading: '#4338CA',
+      nameColor: '#1E1B4B', titleColor: '#4338CA', muted: '#4B5563', body: '#1F2937',
+      rule: '#D6DBF5', divider: '#4338CA', align: 'left',
+      nameSize: 40, titleSize: 22, headingSize: 20, layout: 'sidebar',
+      highlight: '#4338CA', highlightBg: 'EEF0FF', sideBg: 'EEF2FF'
+    },
+    'fresher-tech': {
+      font: 'Calibri', accent: '#059669', heading: '#047857',
+      nameColor: '#0B1220', titleColor: '#059669', muted: '#4B5563', body: '#1F2937',
+      rule: '#CDE9DF', divider: '#059669', align: 'left',
+      nameSize: 42, titleSize: 23, headingSize: 20, layout: 'standard',
+      highlight: '#059669', highlightBg: 'E8FAF4', mono: true
+    },
+    'fresher-hackathon': {
+      font: 'Calibri', accent: '#7C3AED', heading: '#6D28D9',
+      nameColor: '#2E1065', titleColor: '#D97706', muted: '#5B5570', body: '#1F2937',
+      rule: '#E4D9FF', divider: '#7C3AED', align: 'left',
+      nameSize: 46, titleSize: 24, headingSize: 21, layout: 'standard',
+      highlight: '#7C3AED', highlightBg: 'F3EEFF'
+    },
+    'fresher-creative': {
+      font: 'Calibri', accent: '#0D9488', heading: '#0F766E',
+      nameColor: '#134E4A', titleColor: '#EA580C', muted: '#546276', body: '#243044',
+      rule: '#FED7AA', divider: '#F97316', align: 'left', accentBar: true,
+      nameSize: 44, titleSize: 24, headingSize: 21, layout: 'standard',
+      highlight: '#0D9488', highlightBg: 'E6FFFA'
+    },
+    'fresher-exec': {
+      font: 'Georgia', accent: '#F59E0B', heading: '#B45309',
+      nameColor: '#FFFFFF', titleColor: '#FCD34D', muted: '#D7E0EC', body: '#243044',
+      rule: '#E7D8B6', divider: '#F59E0B', align: 'left', band: '#172554',
+      nameSize: 46, titleSize: 22, headingSize: 22, layout: 'standard',
+      highlight: '#F59E0B', highlightBg: 'FEF3C7'
     }
   };
 
-  const THEMES = Object.assign({}, BASE_THEMES, {
-    'modern-photo': Object.assign({}, BASE_THEMES.modern, { name: 'Modern Photo', tag: 'With photo', photoPos: 'header' }),
-    'classic-photo': Object.assign({}, BASE_THEMES.classic, { name: 'Classic Photo', tag: 'With photo', photoPos: 'header' }),
-    'sidebar-photo': Object.assign({}, BASE_THEMES.sidebar, { name: 'Sidebar Photo', tag: 'With photo', photoPos: 'sidebar' }),
-    'executive-photo': Object.assign({}, BASE_THEMES.executive, { name: 'Executive Photo', tag: 'With photo', photoPos: 'header' })
-  });
+  /* 20 designs: 10 weighted for freshers + 10 for experienced professionals. */
+  const THEMES = {
+    modern: Object.assign({}, STYLE_THEMES.modern, { name: 'Modern', mode: 'experienced' }),
+    classic: Object.assign({}, STYLE_THEMES.classic, { name: 'Classic', mode: 'experienced' }),
+    minimal: Object.assign({}, STYLE_THEMES.minimal, { name: 'Minimal', mode: 'experienced' }),
+    sidebar: Object.assign({}, STYLE_THEMES.sidebar, { name: 'Sidebar', mode: 'experienced' }),
+    executive: Object.assign({}, STYLE_THEMES.executive, { name: 'Executive', mode: 'experienced' }),
+    creative: Object.assign({}, STYLE_THEMES.creative, { name: 'Creative', mode: 'experienced' }),
+    'modern-photo': Object.assign({}, STYLE_THEMES.modern, { name: 'Modern Photo', mode: 'experienced', tag: 'With photo', photoPos: 'header', cssTheme: 'modern' }),
+    'classic-photo': Object.assign({}, STYLE_THEMES.classic, { name: 'Classic Photo', mode: 'experienced', tag: 'With photo', photoPos: 'header', cssTheme: 'classic' }),
+    'sidebar-photo': Object.assign({}, STYLE_THEMES.sidebar, { name: 'Sidebar Photo', mode: 'experienced', tag: 'With photo', photoPos: 'sidebar', cssTheme: 'sidebar' }),
+    'executive-photo': Object.assign({}, STYLE_THEMES.executive, { name: 'Executive Photo', mode: 'experienced', tag: 'With photo', photoPos: 'header', cssTheme: 'executive' }),
+
+    'fresher-clean': Object.assign({}, STYLE_THEMES['fresher-clean'], { name: 'Fresher Clean', mode: 'fresher', cssTheme: 'fresher-clean' }),
+    'fresher-classic': Object.assign({}, STYLE_THEMES['fresher-classic'], { name: 'Fresher Classic', mode: 'fresher', cssTheme: 'fresher-classic' }),
+    'fresher-minimal': Object.assign({}, STYLE_THEMES['fresher-minimal'], { name: 'Fresher Minimal', mode: 'fresher', cssTheme: 'fresher-minimal' }),
+    'fresher-sidebar': Object.assign({}, STYLE_THEMES['fresher-sidebar'], { name: 'Fresher Sidebar', mode: 'fresher', cssTheme: 'fresher-sidebar' }),
+    'fresher-tech': Object.assign({}, STYLE_THEMES['fresher-tech'], { name: 'Fresher Tech', mode: 'fresher', cssTheme: 'fresher-tech' }),
+    'fresher-hackathon': Object.assign({}, STYLE_THEMES['fresher-hackathon'], { name: 'Fresher Hackathon', mode: 'fresher', cssTheme: 'fresher-hackathon' }),
+    'fresher-creative': Object.assign({}, STYLE_THEMES['fresher-creative'], { name: 'Fresher Creative', mode: 'fresher', cssTheme: 'fresher-creative' }),
+    'fresher-photo-modern': Object.assign({}, STYLE_THEMES['fresher-clean'], { name: 'Fresher Photo', mode: 'fresher', tag: 'With photo', photoPos: 'header', cssTheme: 'fresher-clean' }),
+    'fresher-photo-sidebar': Object.assign({}, STYLE_THEMES['fresher-sidebar'], { name: 'Fresher Photo Sidebar', mode: 'fresher', tag: 'With photo', photoPos: 'sidebar', cssTheme: 'fresher-sidebar' }),
+    'fresher-photo-executive': Object.assign({}, STYLE_THEMES['fresher-exec'], { name: 'Fresher Photo Executive', mode: 'fresher', tag: 'With photo', photoPos: 'header', cssTheme: 'fresher-exec' })
+  };
+
+  /* Repeatable entry groups and their field labels. */
+  const GROUP_FIELDS = {
+    experience: ['title', 'company', 'dates', 'details'],
+    internships: ['title', 'company', 'dates', 'details'],
+    hackathons: ['title', 'company', 'dates', 'details'],
+    projects: ['title', 'company', 'dates', 'details'],
+    education: ['degree', 'school', 'dates', 'details']
+  };
+  const ALL_GROUPS = Object.keys(GROUP_FIELDS);
+  const REPEAT_CONFIG = {
+    experience: {
+      listId: 'experience-list', singular: 'Job', titleField: 'title', orgField: 'company',
+      primaryLabel: 'Job title', secondaryLabel: 'Company',
+      primaryPlaceholder: 'Product Designer', secondaryPlaceholder: 'Northstar Software',
+      datesPlaceholder: '2022 – Present',
+      detailsLabel: 'What you did (one item per line)',
+      detailsPlaceholder: 'Led a team of 3 designers.\nImproved checkout conversion by 20%.'
+    },
+    internships: {
+      listId: 'internships-list', singular: 'Internship', titleField: 'title', orgField: 'company',
+      primaryLabel: 'Role / domain', secondaryLabel: 'Company / organisation',
+      primaryPlaceholder: 'Software Engineering Intern', secondaryPlaceholder: 'Zoho Corporation',
+      datesPlaceholder: 'May 2025 – Jul 2025',
+      detailsLabel: 'What you did (one item per line)',
+      detailsPlaceholder: 'Built reusable React components.\nImproved test coverage from 62% to 88%.'
+    },
+    hackathons: {
+      listId: 'hackathons-list', singular: 'Hackathon', titleField: 'title', orgField: 'company',
+      primaryLabel: 'Hackathon / event', secondaryLabel: 'Result / role',
+      primaryPlaceholder: 'HackNova 2025', secondaryPlaceholder: 'Winner — Best AI Project',
+      datesPlaceholder: '2025',
+      detailsLabel: 'What you built (one item per line)',
+      detailsPlaceholder: 'Built a RAG assistant with a team of 4.\nWon Best AI Project among 120 teams.'
+    },
+    projects: {
+      listId: 'projects-list', singular: 'Project', titleField: 'title', orgField: 'company',
+      primaryLabel: 'Project name', secondaryLabel: 'Tech stack / tools',
+      primaryPlaceholder: 'CampusConnect', secondaryPlaceholder: 'React, Node.js, MongoDB',
+      datesPlaceholder: '2024 – Present',
+      detailsLabel: 'What it does (one item per line)',
+      detailsPlaceholder: 'Built a privacy-first resume builder.\nUsed by 500+ students.'
+    },
+    education: {
+      listId: 'education-list', singular: 'Education', titleField: 'degree', orgField: 'school',
+      primaryLabel: 'Degree / qualification', secondaryLabel: 'School / university',
+      primaryPlaceholder: 'B.Tech in Computer Science', secondaryPlaceholder: 'Vellore Institute of Technology',
+      datesPlaceholder: '2021 – 2025',
+      detailsLabel: 'Notes (one item per line)',
+      detailsPlaceholder: 'CGPA 8.9/10\nRelevant coursework: DBMS, OS, ML'
+    }
+  };
 
   function themeClasses(key) {
-    const theme = THEMES[key] || THEMES.modern;
-    const base = key.replace(/-photo$/, '');
-    return 'resume-sheet theme-' + base + (theme.photoPos ? ' theme-photo theme-photo-' + theme.photoPos : '');
+    const theme = THEMES[key] || THEMES['fresher-clean'];
+    const base = theme.cssTheme || key.replace(/-photo$/, '');
+    return 'resume-sheet theme-' + base + (theme.mode === 'fresher' ? ' is-fresher' : '') +
+      (theme.photoPos ? ' theme-photo theme-photo-' + theme.photoPos : '');
   }
 
   /* All resume-sheet styling lives here so preview, print and downloaded HTML match. */
@@ -64,7 +196,7 @@
   --rs-accent: #2563EB; --rs-heading: #2563EB; --rs-name: #162033;
   --rs-title: #2563EB; --rs-muted: #546276; --rs-body: #243044;
   --rs-rule: #D6E1F0; --rs-divider: #2563EB; --rs-align: left;
-  --rs-track: .09em;
+  --rs-track: .09em; --rs-highlight: #2563EB; --rs-highlight-bg: #EFF6FF;
   background: #fff; border: 1px solid #e6eaf1;
   box-shadow: 0 4px 18px rgba(22, 32, 51, 0.07);
   padding: 40px 44px; min-height: 660px;
@@ -76,6 +208,16 @@
 .theme-sidebar { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #1E40AF; --rs-heading: #1E40AF; --rs-name: #162033; --rs-title: #1E40AF; --rs-muted: #475569; --rs-body: #243044; --rs-rule: #CBD5E1; --rs-divider: #1E40AF; --rs-align: left; }
 .theme-executive { --rs-font: Georgia, "Times New Roman", serif; --rs-accent: #B48A3E; --rs-heading: #8A6526; --rs-name: #FFFFFF; --rs-title: #E5C992; --rs-muted: #D7E0EC; --rs-body: #243044; --rs-rule: #E3D3B3; --rs-divider: #B48A3E; --rs-align: left; }
 .theme-creative { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #0F766E; --rs-heading: #0F766E; --rs-name: #134E4A; --rs-title: #EA580C; --rs-muted: #546276; --rs-body: #243044; --rs-rule: #FED7AA; --rs-divider: #F97316; --rs-align: left; }
+
+/* Fresher-track palettes */
+.theme-fresher-clean { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #0284C7; --rs-heading: #0369A1; --rs-name: #0C1B2A; --rs-title: #0284C7; --rs-muted: #526377; --rs-body: #1E293B; --rs-rule: #D6E8F5; --rs-divider: #0284C7; --rs-align: left; --rs-highlight: #0284C7; --rs-highlight-bg: #EAF6FD; }
+.theme-fresher-classic { --rs-font: Georgia, "Times New Roman", serif; --rs-accent: #1E3A5F; --rs-heading: #1E3A5F; --rs-name: #101B2D; --rs-title: #475569; --rs-muted: #526071; --rs-body: #1F2937; --rs-rule: #CBD5E1; --rs-divider: #1E3A5F; --rs-align: center; --rs-highlight: #1E3A5F; --rs-highlight-bg: #EDF2F8; }
+.theme-fresher-minimal { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #57534E; --rs-heading: #3F3F46; --rs-name: #18181B; --rs-title: #71717A; --rs-muted: #71717A; --rs-body: #27272A; --rs-rule: #E4E4E7; --rs-divider: #A1A1AA; --rs-align: left; --rs-track: .15em; --rs-highlight: #57534E; --rs-highlight-bg: #F4F4F5; }
+.theme-fresher-sidebar { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #4338CA; --rs-heading: #4338CA; --rs-name: #1E1B4B; --rs-title: #4338CA; --rs-muted: #4B5563; --rs-body: #1F2937; --rs-rule: #D6DBF5; --rs-divider: #4338CA; --rs-align: left; --rs-highlight: #4338CA; --rs-highlight-bg: #EEF0FF; }
+.theme-fresher-tech { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #059669; --rs-heading: #047857; --rs-name: #0B1220; --rs-title: #059669; --rs-muted: #4B5563; --rs-body: #1F2937; --rs-rule: #CDE9DF; --rs-divider: #059669; --rs-align: left; --rs-highlight: #059669; --rs-highlight-bg: #E8FAF4; }
+.theme-fresher-hackathon { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #7C3AED; --rs-heading: #6D28D9; --rs-name: #2E1065; --rs-title: #D97706; --rs-muted: #5B5570; --rs-body: #1F2937; --rs-rule: #E4D9FF; --rs-divider: #7C3AED; --rs-align: left; --rs-highlight: #7C3AED; --rs-highlight-bg: #F3EEFF; }
+.theme-fresher-creative { --rs-font: Calibri, "Segoe UI", Arial, sans-serif; --rs-accent: #0D9488; --rs-heading: #0F766E; --rs-name: #134E4A; --rs-title: #EA580C; --rs-muted: #546276; --rs-body: #243044; --rs-rule: #FED7AA; --rs-divider: #F97316; --rs-align: left; --rs-highlight: #0D9488; --rs-highlight-bg: #E6FFFA; }
+.theme-fresher-exec { --rs-font: Georgia, "Times New Roman", serif; --rs-accent: #F59E0B; --rs-heading: #B45309; --rs-name: #FFFFFF; --rs-title: #FCD34D; --rs-muted: #D7E0EC; --rs-body: #243044; --rs-rule: #E7D8B6; --rs-divider: #F59E0B; --rs-align: left; --rs-highlight: #F59E0B; --rs-highlight-bg: #FEF3C7; }
 
 .resume-header { margin-bottom: 18px; }
 .resume-name { font-size: 27px; font-weight: 750; letter-spacing: -0.02em; color: var(--rs-name); line-height: 1.15; margin: 0 0 3px; }
@@ -101,6 +243,23 @@
 .resume-skills { margin: 0; }
 .resume-empty { color: #9aa5b6; font-style: italic; }
 
+/* Fresher weighting: internships, hackathons and projects stand out */
+.resume-section.sec-weight-high {
+  background: var(--rs-highlight-bg);
+  border-left: 3px solid var(--rs-highlight);
+  border-radius: 6px;
+  padding: 10px 13px 11px;
+}
+.resume-section.sec-weight-high h4 { color: var(--rs-highlight); border-bottom-color: transparent; padding-bottom: 3px; margin-bottom: 8px; }
+.resume-section.sec-weight-medium { border-left: 3px solid var(--rs-rule); padding-left: 11px; }
+.resume-section.sec-weight-medium h4 { padding-bottom: 4px; }
+.is-fresher .resume-skills { display: flex; flex-wrap: wrap; gap: 5px 6px; }
+.resume-skill {
+  display: inline-block; font-size: 10.5px; font-weight: 600; line-height: 1.45;
+  color: var(--rs-heading); background: var(--rs-highlight-bg);
+  border: 1px solid var(--rs-rule); border-radius: 999px; padding: 1px 9px;
+}
+
 /* Theme-specific details */
 .theme-classic .resume-contact span + span::before { color: #9ca3af; }
 .theme-minimal .resume-divider { border-top-width: 1px; }
@@ -118,6 +277,27 @@
 .theme-sidebar .rs-side .resume-contact span + span::before { content: none; }
 .theme-sidebar .rs-side .resume-bullets { list-style: none; padding-left: 0; margin: 0; }
 .theme-sidebar .rs-side .resume-bullets li { margin-bottom: 5px; }
+
+/* Fresher theme details */
+.theme-fresher-classic .resume-contact span + span::before { color: #9ca3af; }
+.theme-fresher-minimal .resume-divider { border-top-width: 1px; }
+.theme-fresher-tech { border-top: 6px solid #059669; padding-top: 32px; }
+.theme-fresher-tech .resume-section h4 { font-family: Consolas, "Courier New", monospace; letter-spacing: .08em; }
+.theme-fresher-tech .resume-skill { border-radius: 4px; font-family: Consolas, "Courier New", monospace; font-size: 10px; }
+.theme-fresher-tech .resume-item-title { color: #0B1220; }
+.theme-fresher-hackathon .resume-header { border-bottom: 3px solid #7C3AED; padding-bottom: 10px; }
+.theme-fresher-hackathon .resume-header { margin-bottom: 16px; }
+.theme-fresher-hackathon .resume-divider { display: none; }
+.theme-fresher-sidebar .rs-side { background: #EEF2FF; }
+.theme-fresher-creative { border-left: 6px solid #0D9488; }
+.theme-fresher-creative .resume-section h4 { border-left: 3px solid #0D9488; padding-left: 8px; border-bottom-color: #FED7AA; }
+.theme-fresher-creative .resume-item-title { color: #134E4A; }
+.theme-fresher-exec .resume-header { background: #172554; margin: -40px -44px 22px; padding: 34px 44px; }
+.theme-fresher-exec .resume-contact { color: #D7E0EC; }
+.theme-fresher-exec .resume-contact span + span::before { color: #7c8ba3; }
+.theme-fresher-exec .resume-item-title { color: #172554; }
+.theme-fresher-exec.theme-photo-header .resume-photo { border-radius: 8px; border: 2px solid #FCD34D; }
+.theme-fresher-exec.theme-photo-header .resume-photo-placeholder { border-radius: 8px; border-color: #FCD34D; color: #d7e0ec; background: #23306b; }
 
 /* Photo designs */
 .resume-photo { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; flex-shrink: 0; display: block; }
@@ -139,12 +319,16 @@
   width: 100px; height: 100px; margin: 0 auto 16px; border-radius: 50%;
 }
 .theme-photo-sidebar .rs-side .resume-photo { border: 3px solid #1E40AF; }
+.theme-fresher-sidebar.theme-photo-sidebar .rs-side .resume-photo { border-color: #4338CA; }
+.theme-fresher-sidebar.theme-photo-sidebar .rs-side .resume-photo-placeholder { border-color: #4338CA; }
 .theme-photo-sidebar .rs-side .resume-section h4 { text-align: left; }
 .theme-photo-sidebar .rs-side .resume-contact span { text-align: left; }
 
 @media (max-width: 640px) {
   .resume-sheet { padding: 24px 20px; min-height: 0; }
   .theme-executive .resume-header { margin: -24px -20px 20px; padding: 24px 20px; }
+  .theme-fresher-exec .resume-header { margin: -24px -20px 20px; padding: 24px 20px; }
+  .theme-fresher-tech { padding-top: 22px; }
   .theme-sidebar .rs-two-col { grid-template-columns: 1fr; }
   .resume-item-head { flex-direction: column; gap: 0; }
   .resume-item-meta { white-space: normal; }
@@ -153,9 +337,10 @@
 
 @page { size: A4; margin: 14mm 15mm; }
 @media print {
-  .resume-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; font-size: 10.5pt !important; line-height: 1.45 !important; }
+  .resume-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; font-size: 10.5pt !important; line-height: 1.45 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   .theme-executive .resume-header { margin: 0 0 20px !important; padding: 22px 24px !important; }
-  .theme-creative { border-left: none !important; }
+  .theme-fresher-exec .resume-header { margin: 0 0 20px !important; padding: 22px 24px !important; }
+  .theme-creative, .theme-fresher-creative { border-left: none !important; }
   .resume-name { font-size: 22pt !important; }
   .resume-title { font-size: 11.5pt !important; }
   .resume-contact, .resume-item-meta { font-size: 9pt !important; }
@@ -170,16 +355,92 @@
   styleEl.textContent = RESUME_CSS;
   document.head.appendChild(styleEl);
 
-  const emptyState = () => ({
-    design: 'modern', photo: '',
-    fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '',
-    summary: '', skills: '', extras: '',
-    experience: [{ title: '', company: '', dates: '', details: '' }],
-    education: [{ degree: '', school: '', dates: '', details: '' }]
+  function emptyItem(group) {
+    return group === 'education'
+      ? { degree: '', school: '', dates: '', details: '' }
+      : { title: '', company: '', dates: '', details: '' };
+  }
+
+  const emptyState = () => {
+    const s = {
+      design: 'fresher-clean', photo: '',
+      fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '',
+      summary: '', skills: '', extras: ''
+    };
+    ALL_GROUPS.forEach(group => { s[group] = [emptyItem(group)]; });
+    return s;
+  };
+
+  /* Realistic fresher example: internships, hackathons and projects carry the page. */
+  const sampleFresherState = () => ({
+    design: 'fresher-clean', photo: '',
+    fullName: 'Aarav Mehta',
+    jobTitle: 'Computer Science Graduate · Aspiring Software Engineer',
+    email: 'aarav.mehta@email.com',
+    phone: '+91 98765 43210',
+    location: 'Bengaluru, India',
+    website: 'github.com/aaravmehta',
+    summary: 'Final-year Computer Science graduate with two internships and a national hackathon win. I build accessible web applications with React and Node.js, and enjoy turning rough ideas into working prototypes with cross-functional teams.',
+    skills: 'JavaScript, React, Node.js, Python, SQL, Git, REST APIs, Docker, Problem solving',
+    extras: 'Google Cloud Associate Cloud Engineer (2025)\nMeta Front-End Developer Professional Certificate (2024)\nSmart India Hackathon — National Winner (2024)',
+    experience: [emptyItem('experience')],
+    internships: [
+      {
+        title: 'Software Engineering Intern',
+        company: 'Zoho Corporation',
+        dates: 'May 2025 – Jul 2025',
+        details: 'Built reusable React components for an internal analytics dashboard used by 300+ support agents.\nWrote API integration tests and raised coverage from 62% to 88%.\nCut initial dashboard load time by 28% with code-splitting and lazy loading.'
+      },
+      {
+        title: 'Web Development Intern',
+        company: 'Nexa Labs',
+        dates: 'Dec 2024 – Feb 2025',
+        details: 'Developed responsive marketing pages with HTML, CSS and JavaScript for three product launches.\nPartnered with designers to improve accessibility to WCAG AA across the marketing site.'
+      }
+    ],
+    hackathons: [
+      {
+        title: 'Smart India Hackathon 2024',
+        company: 'National Winner — Best Civic Tech Solution',
+        dates: 'Dec 2024',
+        details: 'Led a team of 4 to build a multilingual grievance portal for municipal services.\nWon first place among 180+ teams for usability and offline-first design.'
+      },
+      {
+        title: 'HackNova 2025',
+        company: 'Runner-up — Best AI Project',
+        dates: 'Mar 2025',
+        details: 'Built a retrieval-augmented study assistant with Python and a vector database in 36 hours.'
+      }
+    ],
+    projects: [
+      {
+        title: 'CampusConnect',
+        company: 'React, Node.js, MongoDB',
+        dates: '2024 – Present',
+        details: 'Built a student club and event platform with role-based access and real-time notifications.\nAdopted by 6 campus clubs and 500+ active student users.'
+      },
+      {
+        title: 'SpendWise',
+        company: 'Python, Flask, SQLite, Chart.js',
+        dates: '2024',
+        details: 'Created a personal finance tracker that categorises expenses and visualises monthly spending.\nOpen-sourced on GitHub with setup docs and unit tests.'
+      }
+    ],
+    education: [
+      {
+        degree: 'B.Tech in Computer Science and Engineering',
+        school: 'Vellore Institute of Technology',
+        dates: '2021 – 2025',
+        details: 'CGPA 8.9/10\nRelevant coursework: Data Structures, DBMS, Operating Systems, Machine Learning'
+      }
+    ]
   });
 
   const sampleState = () => ({
     design: 'modern', photo: '',
+    internships: [emptyItem('internships')],
+    hackathons: [emptyItem('hackathons')],
+    projects: [emptyItem('projects')],
     fullName: 'Alex Morgan',
     jobTitle: 'Product Designer',
     email: 'alex.morgan@email.com',
@@ -219,16 +480,12 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const old = localStorage.getItem('unlimited-resume-v2') || localStorage.getItem('unlimited-resume-v1');
-        if (old) {
-          const prev = JSON.parse(old);
-          prev.design = prev.design === 'modern' || THEMES[prev.design] ? prev.design : 'modern';
-          return normalize(prev);
-        }
-        return emptyState();
+      if (raw) return normalize(JSON.parse(raw));
+      for (let i = 0; i < LEGACY_KEYS.length; i++) {
+        const old = localStorage.getItem(LEGACY_KEYS[i]);
+        if (old) return normalize(JSON.parse(old));
       }
-      return normalize(JSON.parse(raw));
+      return emptyState();
     } catch (e) {
       return emptyState();
     }
@@ -236,16 +493,17 @@
 
   function normalize(saved) {
     const base = emptyState();
+    if (!saved || typeof saved !== 'object') return base;
     if (THEMES[saved.design]) base.design = saved.design;
     if (typeof saved.photo === 'string' && /^data:image\/png;base64,/.test(saved.photo)) base.photo = saved.photo;
     TEXT_FIELDS.forEach(k => { if (typeof saved[k] === 'string') base[k] = saved[k]; });
-    ['experience', 'education'].forEach(group => {
+    ALL_GROUPS.forEach(group => {
       if (Array.isArray(saved[group]) && saved[group].length) {
-        base[group] = saved[group].map(item => ({
-          title: str(item.title), company: str(item.company),
-          degree: str(item.degree), school: str(item.school),
-          dates: str(item.dates), details: str(item.details)
-        }));
+        base[group] = saved[group].slice(0, 20).map(item => {
+          const out = emptyItem(group);
+          GROUP_FIELDS[group].forEach(f => { out[f] = str(item && item[f]); });
+          return out;
+        });
       }
     });
     return base;
@@ -262,9 +520,9 @@
     return lines(text).map(s => s.replace(/^[-*•]\s*/, ''));
   }
   function isBlank() {
-    return !state.photo && TEXT_FIELDS.every(k => !state[k].trim()) &&
-      state.experience.every(x => !x.title.trim() && !x.company.trim() && !x.dates.trim() && !x.details.trim()) &&
-      state.education.every(x => !x.degree.trim() && !x.school.trim() && !x.dates.trim() && !x.details.trim());
+    if (state.photo) return false;
+    if (!TEXT_FIELDS.every(k => !state[k].trim())) return false;
+    return ALL_GROUPS.every(group => state[group].every(item => GROUP_FIELDS[group].every(f => !item[f].trim())));
   }
 
   function scheduleSave() {
@@ -292,30 +550,30 @@
   }
 
   function renderRepeatList(group) {
-    const container = document.getElementById(group === 'experience' ? 'experience-list' : 'education-list');
-    const isExp = group === 'experience';
-    const label = isExp ? 'Job' : 'Education';
+    const cfg = REPEAT_CONFIG[group];
+    const container = document.getElementById(cfg.listId);
+    if (!container) return;
     container.innerHTML = state[group].map((item, i) => `
       <div class="repeat-card" data-group="${group}" data-index="${i}">
         <div class="repeat-card-head">
-          <span class="repeat-card-title">${label} ${i + 1}</span>
-          <button type="button" class="btn-danger" data-remove="${group}" data-index="${i}" aria-label="Remove ${label.toLowerCase()} ${i + 1}">Remove</button>
+          <span class="repeat-card-title">${cfg.singular} ${i + 1}</span>
+          <button type="button" class="btn-danger" data-remove="${group}" data-index="${i}" aria-label="Remove ${cfg.singular.toLowerCase()} ${i + 1}">Remove</button>
         </div>
         <div class="field">
-          <label for="${group}-${i}-primary">${isExp ? 'Job title' : 'Degree / qualification'}</label>
-          <input id="${group}-${i}-primary" type="text" data-field="${isExp ? 'title' : 'degree'}" value="${esc(item[isExp ? 'title' : 'degree'])}" placeholder="${isExp ? 'Product Designer' : 'B.A. in Design'}">
+          <label for="${group}-${i}-primary">${esc(cfg.primaryLabel)}</label>
+          <input id="${group}-${i}-primary" type="text" data-field="${cfg.titleField}" value="${esc(item[cfg.titleField])}" placeholder="${esc(cfg.primaryPlaceholder)}">
         </div>
         <div class="field">
-          <label for="${group}-${i}-secondary">${isExp ? 'Company' : 'School / university'}</label>
-          <input id="${group}-${i}-secondary" type="text" data-field="${isExp ? 'company' : 'school'}" value="${esc(item[isExp ? 'company' : 'school'])}" placeholder="${isExp ? 'Northstar Software' : 'University of Example'}">
+          <label for="${group}-${i}-secondary">${esc(cfg.secondaryLabel)}</label>
+          <input id="${group}-${i}-secondary" type="text" data-field="${cfg.orgField}" value="${esc(item[cfg.orgField])}" placeholder="${esc(cfg.secondaryPlaceholder)}">
         </div>
         <div class="field">
           <label for="${group}-${i}-dates">Dates</label>
-          <input id="${group}-${i}-dates" type="text" data-field="dates" value="${esc(item.dates)}" placeholder="2022 – Present">
+          <input id="${group}-${i}-dates" type="text" data-field="dates" value="${esc(item.dates)}" placeholder="${esc(cfg.datesPlaceholder || '2024 – Present')}">
         </div>
         <div class="field">
-          <label for="${group}-${i}-details">${isExp ? 'What you did (one item per line)' : 'Notes (one item per line)'}</label>
-          <textarea id="${group}-${i}-details" rows="3" data-field="details" placeholder="${isExp ? 'Led a team of 3 designers.\nImproved checkout conversion by 20%.' : 'Graduated with honors'}">${esc(item.details)}</textarea>
+          <label for="${group}-${i}-details">${esc(cfg.detailsLabel)}</label>
+          <textarea id="${group}-${i}-details" rows="3" data-field="details" placeholder="${esc(cfg.detailsPlaceholder)}">${esc(item.details)}</textarea>
         </div>
       </div>`).join('');
   }
@@ -338,24 +596,53 @@
 
   function renderForm() {
     setStaticInputs();
-    renderRepeatList('experience');
-    renderRepeatList('education');
+    ALL_GROUPS.forEach(renderRepeatList);
     renderPhotoField();
+  }
+
+  /* Show the fields that matter for the selected track (fresher vs experienced). */
+  function updateModeUi() {
+    const theme = THEMES[state.design] || THEMES['fresher-clean'];
+    const fresher = theme.mode === 'fresher';
+    const fresherFields = document.getElementById('fresher-fields');
+    const expSection = document.getElementById('experience-section');
+    if (fresherFields) fresherFields.hidden = !fresher;
+    if (expSection) expSection.hidden = fresher;
+    const banner = document.getElementById('mode-banner');
+    if (banner) {
+      banner.dataset.mode = fresher ? 'fresher' : 'experienced';
+      const icon = document.getElementById('mode-banner-icon');
+      const title = document.getElementById('mode-banner-title');
+      const text = document.getElementById('mode-banner-text');
+      if (icon) icon.textContent = fresher ? '🌱' : '💼';
+      if (title) title.textContent = fresher ? 'Fresher mode' : 'Experienced mode';
+      if (text) text.textContent = fresher
+        ? 'Internships, hackathons and projects are weighted as high-impact sections and placed above the rest.'
+        : 'Work experience leads the page and carries the most weight in your Resume health score.';
+    }
+    const sampleBtn = document.getElementById('load-sample');
+    if (sampleBtn) sampleBtn.textContent = fresher ? 'Load fresher example' : 'Load experienced example';
+    const photoNotice = document.getElementById('photo-notice');
+    if (photoNotice) photoNotice.hidden = !(state.photo && !theme.photoPos);
   }
 
   /* ---------- Shared content model ---------- */
 
-  function resumeContent() {
-    const contact = [state.email, state.phone, state.location, state.website].map(s => s.trim()).filter(Boolean);
-    const summary = state.summary.trim();
-    const skills = state.skills.split(',').map(s => s.trim()).filter(Boolean);
-    const extras = bulletLines(state.extras);
-
-    const experience = state.experience.map(item => ({
+  function titleItems(group) {
+    return state[group].map(item => ({
       heading: [item.title.trim(), item.company.trim()].filter(Boolean).join(' — '),
       dates: item.dates.trim(),
       bullets: bulletLines(item.details)
     })).filter(x => x.heading || x.dates || x.bullets.length);
+  }
+
+  function resumeContent() {
+    const theme = THEMES[state.design] || THEMES['fresher-clean'];
+    const fresher = theme.mode === 'fresher';
+    const contact = [state.email, state.phone, state.location, state.website].map(s => s.trim()).filter(Boolean);
+    const summary = state.summary.trim();
+    const skills = state.skills.split(',').map(s => s.trim()).filter(Boolean);
+    const extras = bulletLines(state.extras);
 
     const education = state.education.map(item => ({
       heading: [item.degree.trim(), item.school.trim()].filter(Boolean).join(' — '),
@@ -365,22 +652,45 @@
 
     const sections = [];
     if (summary) sections.push({ key: 'summary', title: 'Professional Summary', type: 'summary', text: summary });
-    if (experience.length) sections.push({ key: 'experience', title: 'Work Experience', type: 'items', items: experience });
+
+    if (fresher) {
+      /* High-weightage fresher sections: internships and hackathons first, then projects. */
+      const internships = titleItems('internships');
+      const hackathons = titleItems('hackathons');
+      const projects = titleItems('projects');
+      if (internships.length) sections.push({ key: 'internships', title: 'Internships', type: 'items', items: internships, weight: 'high' });
+      if (hackathons.length) sections.push({ key: 'hackathons', title: 'Hackathons & Achievements', type: 'items', items: hackathons, weight: 'high' });
+      if (projects.length) sections.push({ key: 'projects', title: 'Projects', type: 'items', items: projects, weight: 'medium' });
+    } else {
+      const experience = titleItems('experience');
+      if (experience.length) sections.push({ key: 'experience', title: 'Work Experience', type: 'items', items: experience });
+    }
+
     if (education.length) sections.push({ key: 'education', title: 'Education', type: 'items', items: education });
     if (skills.length) sections.push({ key: 'skills', title: 'Skills', type: 'skills', items: skills });
-    if (extras.length) sections.push({ key: 'extras', title: 'Certifications & Extras', type: 'bullets', items: extras });
+    if (extras.length) sections.push({
+      key: 'extras',
+      title: fresher ? 'Certifications & Achievements' : 'Certifications & Extras',
+      type: 'bullets', items: extras
+    });
 
-    return { name: state.fullName.trim(), jobTitle: state.jobTitle.trim(), contact, sections };
+    return { name: state.fullName.trim(), jobTitle: state.jobTitle.trim(), contact, sections, fresher };
   }
 
   /* ---------- Shared HTML markup for preview and HTML export ---------- */
 
-  function sectionHtml(sec) {
-    let html = `<section class="resume-section"><h4>${esc(sec.title)}</h4>`;
+  function sectionHtml(sec, fresher) {
+    const cls = ['resume-section', 'sec-' + sec.key];
+    if (sec.weight) cls.push('sec-weight-' + sec.weight);
+    let html = `<section class="${cls.join(' ')}"><h4>${esc(sec.title)}</h4>`;
     if (sec.type === 'summary') {
       html += `<p class="resume-summary">${esc(sec.text)}</p>`;
     } else if (sec.type === 'skills') {
-      html += `<p class="resume-skills">${sec.items.map(esc).join(' &bull; ')}</p>`;
+      if (fresher) {
+        html += `<div class="resume-skills">${sec.items.map(x => `<span class="resume-skill">${esc(x)}</span>`).join('')}</div>`;
+      } else {
+        html += `<p class="resume-skills">${sec.items.map(esc).join(' &bull; ')}</p>`;
+      }
     } else if (sec.type === 'bullets') {
       html += `<ul class="resume-bullets">${sec.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     } else {
@@ -416,26 +726,69 @@
   }
 
   function resumeMarkup(theme, c, showPlaceholder) {
+    const fresher = theme.mode === 'fresher';
+    const render = sec => sectionHtml(sec, fresher);
     if (theme.layout === 'sidebar') {
-      const sideKeys = ['skills', 'extras'];
+      const sideKeys = fresher ? ['education', 'skills', 'extras'] : ['skills', 'extras'];
       const side = c.sections.filter(s => sideKeys.includes(s.key));
       const main = c.sections.filter(s => !sideKeys.includes(s.key));
       const contactHtml = c.contact.length
         ? `<section class="resume-section"><h4>Contact</h4><p class="resume-contact">${c.contact.map(x => `<span>${esc(x)}</span>`).join('')}</p></section>`
         : '';
       const sidePhoto = theme.photoPos === 'sidebar' ? photoHtml(showPlaceholder) : '';
-      return `<div class="rs-two-col"><aside class="rs-side">${sidePhoto}${contactHtml}${side.map(sectionHtml).join('')}</aside>` +
-        `<div class="rs-main">${headerHtml(c, theme, showPlaceholder)}${main.map(sectionHtml).join('')}</div></div>`;
+      return `<div class="rs-two-col"><aside class="rs-side">${sidePhoto}${contactHtml}${side.map(render).join('')}</aside>` +
+        `<div class="rs-main">${headerHtml(c, theme, showPlaceholder)}${main.map(render).join('')}</div></div>`;
     }
-    return headerHtml(c, theme, showPlaceholder) + c.sections.map(sectionHtml).join('');
+    return headerHtml(c, theme, showPlaceholder) + c.sections.map(render).join('');
+  }
+
+  /* Live Resume health score. Fresher resumes are weighted toward internships, hackathons and projects. */
+  function updateHealth() {
+    const theme = THEMES[state.design] || THEMES['fresher-clean'];
+    const fresher = theme.mode === 'fresher';
+    const weights = fresher
+      ? { fullName: 10, jobTitle: 7, email: 8, phone: 4, location: 4, website: 3, summary: 10, skills: 8, extras: 5, education: 8, internships: 12, hackathons: 12, projects: 9 }
+      : { fullName: 10, jobTitle: 7, email: 8, phone: 4, location: 4, website: 3, summary: 10, skills: 8, extras: 5, education: 8, experience: 27 };
+    let earned = 0;
+    let total = 0;
+    Object.keys(weights).forEach(key => {
+      total += weights[key];
+      if (GROUP_FIELDS[key]) {
+        const filled = state[key].some(item => GROUP_FIELDS[key].some(f => item[f].trim()));
+        if (filled) earned += weights[key];
+      } else if (state[key].trim()) {
+        earned += weights[key];
+      }
+    });
+    if (theme.photoPos) {
+      total += 6;
+      if (state.photo) earned += 6;
+    }
+    const score = total ? Math.round((earned / total) * 100) : 0;
+    const meter = document.getElementById('health-meter');
+    if (!meter) return;
+    const level = score >= 85 ? 'high' : score >= 60 ? 'good' : score >= 30 ? 'mid' : 'low';
+    meter.dataset.level = level;
+    meter.title = 'Resume health ' + score + '% — weighted toward ' +
+      (fresher ? 'internships, hackathons, projects and other essentials for freshers.' : 'work experience and other essentials for experienced professionals.');
+    const fill = document.getElementById('health-fill');
+    if (fill) fill.style.width = score + '%';
+    const scoreEl = document.getElementById('health-score');
+    if (scoreEl) scoreEl.textContent = score + '%';
+    const labelEl = document.getElementById('health-label');
+    if (labelEl) {
+      labelEl.textContent = score >= 85 ? 'Strong resume' : score >= 60 ? 'Good progress' : score >= 30 ? 'Getting there' : 'Resume health';
+    }
   }
 
   function renderPreview() {
     const target = document.getElementById('resume-preview');
-    const theme = THEMES[state.design] || THEMES.modern;
+    const theme = THEMES[state.design] || THEMES['fresher-clean'];
     target.className = themeClasses(state.design);
+    updateHealth();
     if (isBlank() && !(theme.photoPos && !state.photo)) {
-      target.innerHTML = '<p class="resume-empty" style="text-align:center;margin-top:120px;">Your resume preview will appear here as you type.<br><br>Or click <strong>Load example</strong> to see a finished resume.</p>';
+      target.innerHTML = '<p class="resume-empty" style="text-align:center;margin-top:120px;">Your resume preview will appear here as you type.<br><br>Or click <strong>Load ' +
+        (theme.mode === 'fresher' ? 'fresher' : 'experienced') + ' example</strong> to see a finished resume.</p>';
       return;
     }
     target.innerHTML = resumeMarkup(theme, resumeContent(), true);
@@ -451,6 +804,7 @@
     document.getElementById('design-select').value = state.design;
     document.getElementById('current-design-name').textContent = THEMES[state.design].name;
     document.getElementById('current-design-blank').href = 'assets/templates/' + state.design + '-resume-template.docx';
+    updateModeUi();
     renderPhotoField();
   }
 
@@ -550,13 +904,18 @@
     if (opts.bold) rpr += '<w:b/>';
     if (opts.color) rpr += `<w:color w:val="${opts.color}"/>`;
     rpr += `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+    /* OOXML requires a fixed child order inside w:pPr: pBdr, shd, spacing, ind, jc. */
     let ppr = '<w:pPr>';
-    if (opts.align) ppr += `<w:jc w:val="${opts.align}"/>`;
+    if (opts.border || opts.leftBar) {
+      ppr += '<w:pBdr>';
+      if (opts.border) ppr += `<w:bottom w:val="single" w:sz="${opts.border.sz || 6}" w:space="4" w:color="${opts.border.color}"/>`;
+      if (opts.leftBar) ppr += `<w:left w:val="single" w:sz="18" w:space="8" w:color="${opts.leftBar}"/>`;
+      ppr += '</w:pBdr>';
+    }
     if (opts.shd) ppr += `<w:shd w:val="clear" w:fill="${opts.shd}"/>`;
     if (opts.spacing) ppr += `<w:spacing ${opts.spacing}/>`;
-    if (opts.border) ppr += `<w:pBdr><w:bottom w:val="single" w:sz="${opts.border.sz || 6}" w:space="4" w:color="${opts.border.color}"/></w:pBdr>`;
-    if (opts.leftBar) ppr += `<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="${opts.leftBar}"/></w:pBdr>`;
     if (opts.indent) ppr += `<w:ind w:left="${opts.indent}" w:hanging="${opts.indent}"/>`;
+    if (opts.align) ppr += `<w:jc w:val="${opts.align}"/>`;
     ppr += '</w:pPr>';
     return `<w:p>${ppr}<w:r>${rpr}<w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
   }
@@ -628,6 +987,15 @@
       spacing: 'before="220" after="100"', border: { color: hex(theme.rule), sz: 6 }
     };
     if (theme.accentBar && !inSidebar) headOpts.leftBar = hex(theme.accent);
+    /* Fresher weighting carries into Word: highlighted high-impact headings with an accent bar. */
+    if (!inSidebar && sec.weight === 'high') {
+      headOpts.shd = hex(theme.highlightBg || 'EAF6FD');
+      headOpts.color = hex(theme.highlight || theme.accent);
+      headOpts.leftBar = hex(theme.highlight || theme.accent);
+      headOpts.spacing = 'before="120" after="140"';
+    } else if (!inSidebar && sec.weight === 'medium') {
+      headOpts.leftBar = hex(theme.accent);
+    }
     out.push(wP(sec.title.toUpperCase(), headOpts));
 
     if (sec.type === 'summary') {
@@ -660,7 +1028,7 @@
     const withPhoto = Boolean(photoBytes && theme.photoPos);
     let body = '';
     if (theme.layout === 'sidebar') {
-      const sideKeys = ['skills', 'extras'];
+      const sideKeys = theme.mode === 'fresher' ? ['education', 'skills', 'extras'] : ['skills', 'extras'];
       const sideSections = c.sections.filter(s => sideKeys.includes(s.key));
       const mainSections = c.sections.filter(s => !sideKeys.includes(s.key));
       let left = withPhoto && theme.photoPos === 'sidebar' ? wImageP('center') : '';
@@ -675,7 +1043,7 @@
         `<w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>` +
         `<w:tblCellMar><w:top w:w="160" w:type="dxa"/><w:left w:w="180" w:type="dxa"/><w:bottom w:w="160" w:type="dxa"/><w:right w:w="180" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
         `<w:tblGrid><w:gridCol w:w="2700"/><w:gridCol w:w="6938"/></w:tblGrid>` +
-        `<w:tr><w:tc><w:tcPr><w:tcW w:w="2700" w:type="dxa"/><w:shd w:val="clear" w:fill="F1F5FB"/></w:tcPr>${left}</w:tc>` +
+        `<w:tr><w:tc><w:tcPr><w:tcW w:w="2700" w:type="dxa"/><w:shd w:val="clear" w:fill="${hex(theme.sideBg || 'F1F5FB')}"/></w:tcPr>${left}</w:tc>` +
         `<w:tc><w:tcPr><w:tcW w:w="6938" w:type="dxa"/></w:tcPr>${right}</w:tc></w:tr></w:tbl>`;
     } else {
       body += docxHeader(c, theme, withPhoto);
@@ -805,11 +1173,10 @@ ${RESUME_CSS}
     const btn = e.target.closest('[data-remove]');
     if (!btn) return;
     const group = btn.dataset.remove;
+    if (!state[group]) return;
     const index = Number(btn.dataset.index);
     state[group].splice(index, 1);
-    if (!state[group].length) state[group].push(group === 'experience'
-      ? { title: '', company: '', dates: '', details: '' }
-      : { degree: '', school: '', dates: '', details: '' });
+    if (!state[group].length) state[group].push(emptyItem(group));
     renderRepeatList(group);
     updateAll();
   });
@@ -850,18 +1217,25 @@ ${RESUME_CSS}
     updateAll();
   });
 
-  document.getElementById('add-experience').addEventListener('click', () => {
-    state.experience.push({ title: '', company: '', dates: '', details: '' });
-    renderRepeatList('experience');
-    const inputs = document.querySelectorAll('#experience-list .repeat-card:last-child input');
+  function addRepeatItem(group) {
+    const cfg = REPEAT_CONFIG[group];
+    if (!cfg) return;
+    state[group].push(emptyItem(group));
+    renderRepeatList(group);
+    const inputs = document.querySelectorAll('#' + cfg.listId + ' .repeat-card:last-child input');
     if (inputs[0]) inputs[0].focus();
-  });
+    scheduleSave();
+  }
 
-  document.getElementById('add-education').addEventListener('click', () => {
-    state.education.push({ degree: '', school: '', dates: '', details: '' });
-    renderRepeatList('education');
-    const inputs = document.querySelectorAll('#education-list .repeat-card:last-child input');
-    if (inputs[0]) inputs[0].focus();
+  [
+    ['add-experience', 'experience'],
+    ['add-internship', 'internships'],
+    ['add-hackathon', 'hackathons'],
+    ['add-project', 'projects'],
+    ['add-education', 'education']
+  ].forEach(pair => {
+    const btn = document.getElementById(pair[0]);
+    if (btn) btn.addEventListener('click', () => addRepeatItem(pair[1]));
   });
 
   document.querySelectorAll('.design-card').forEach(card => {
@@ -871,14 +1245,80 @@ ${RESUME_CSS}
     });
   });
 
+  /* ---------- Gallery filter (All / Fresher / Experienced / With photo) ----------
+     Track and photo are derived from each card's data-design id, so the filter
+     never drifts out of sync with the 20 designs. Runs before initIntro() so the
+     gallery cards can join the scroll-reveal pass. */
+  function initGalleryFilter() {
+    const buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    const items = Array.prototype.slice.call(document.querySelectorAll('.design-item'));
+    const groups = Array.prototype.slice.call(document.querySelectorAll('.design-grid'));
+    const titles = Array.prototype.slice.call(document.querySelectorAll('.design-group-title'));
+    const status = document.getElementById('filter-count');
+    if (!buttons.length || !items.length) return;
+
+    items.forEach(item => item.classList.add('reveal'));
+
+    const matches = (item, filter) => {
+      const card = item.querySelector('.design-card');
+      const id = (card && card.dataset.design) || '';
+      if (filter === 'fresher') return id.indexOf('fresher-') === 0;
+      if (filter === 'experienced') return id.indexOf('fresher-') !== 0;
+      if (filter === 'photo') return id.indexOf('photo') !== -1;
+      return true;
+    };
+
+    const countLabel = (filter, shown) => {
+      if (filter === 'all') return 'Showing all ' + shown + ' designs';
+      if (filter === 'fresher') return 'Showing ' + shown + ' fresher designs';
+      if (filter === 'experienced') return 'Showing ' + shown + ' experienced designs';
+      return 'Showing ' + shown + ' designs with photo support';
+    };
+
+    function applyFilter(filter) {
+      let shown = 0;
+      items.forEach(item => {
+        const show = matches(item, filter);
+        item.hidden = !show;
+        if (show) {
+          shown += 1;
+          /* Cards revealed by a filter click appear immediately instead of waiting for a scroll event. */
+          item.classList.add('is-visible');
+        }
+      });
+      groups.forEach(grid => { grid.hidden = !grid.querySelector('.design-item:not([hidden])'); });
+      titles.forEach(title => { title.hidden = filter === 'photo'; });
+      buttons.forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (status) status.textContent = countLabel(filter, shown);
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+    });
+
+    /* Nav / footer links jump to a hidden group heading when a filter is active
+       (e.g. "Fresher" while "With photo" is selected), so switch the filter to
+       match the destination before the browser follows the anchor. */
+    const linkFilters = { '#designs': 'all', '#fresher-designs': 'fresher', '#experienced-designs': 'experienced' };
+    Object.keys(linkFilters).forEach(selector => {
+      document.querySelectorAll('a[href="' + selector + '"]').forEach(link => {
+        link.addEventListener('click', () => applyFilter(linkFilters[selector]));
+      });
+    });
+  }
+  initGalleryFilter();
+
   document.getElementById('design-select').addEventListener('change', e => selectDesign(e.target.value));
 
   document.getElementById('load-sample').addEventListener('click', () => {
     const design = state.design;
     const photo = state.photo;
-    state = sampleState();
-    state.design = design;
-    state.photo = photo;
+    const fresher = (THEMES[design] || THEMES['fresher-clean']).mode === 'fresher';
+    state = normalize(Object.assign(fresher ? sampleFresherState() : sampleState(), { design, photo }));
     renderForm();
     updateDesignUi();
     updateAll();
@@ -888,13 +1328,325 @@ ${RESUME_CSS}
     if (window.confirm('Clear all your resume details? Your chosen design and photo will stay.')) {
       const design = state.design;
       const photo = state.photo;
-      state = emptyState();
-      state.design = design;
-      state.photo = photo;
+      state = normalize(Object.assign(emptyState(), { design, photo }));
       renderForm();
+      updateDesignUi();
       updateAll();
     }
   });
+
+  /* ---------- About the owner, feedback + toast ----------
+     Every download goes through openFeedback(): the file is only produced after
+     a valid star rating + note is submitted. Closing the dialog cancels the
+     download. Feedback is kept in localStorage first (never lost) and sent to
+     the owner's inbox through FormSubmit; unsent entries are retried later. */
+
+  const OWNER_EMAIL = 'chakraphanidharbellani@gmail.com';
+  const FEEDBACK_STORAGE_KEY = 'resumehealth-feedback-v1';
+  const FEEDBACK_ENDPOINT = 'https://formsubmit.co/ajax/' + OWNER_EMAIL;
+  const FEEDBACK_MIN_CHARS = 3;
+  const RATING_WORDS = { 5: 'Excellent', 4: 'Good', 3: 'Okay', 2: 'Needs work', 1: 'Poor' };
+
+  const aboutModal = document.getElementById('about-modal');
+  const feedbackModal = document.getElementById('feedback-modal');
+  const feedbackForm = document.getElementById('feedback-form');
+  const feedbackError = document.getElementById('feedback-error');
+  const feedbackEyebrow = document.getElementById('feedback-eyebrow');
+  const feedbackTitle = document.getElementById('feedback-title');
+  const feedbackIntro = document.getElementById('feedback-intro');
+  const feedbackSubmit = document.getElementById('feedback-submit');
+  const feedbackCancel = document.getElementById('feedback-cancel');
+  const feedbackRatingLabel = document.getElementById('feedback-rating-label');
+  const feedbackMessage = document.getElementById('feedback-message');
+  const feedbackName = document.getElementById('feedback-name');
+  const toastEl = document.getElementById('toast');
+
+  let pendingDownload = null;   /* function to run once feedback is submitted */
+  let lastFocus = null;         /* element focus returns to when a dialog closes */
+  let toastTimer = null;
+  let toastHideTimer = null;
+
+  function loadFeedback() {
+    try {
+      const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (err) { return []; }
+  }
+
+  function persistFeedback(list) {
+    try { localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(list)); } catch (err) { /* storage blocked or full */ }
+  }
+
+  function sendFeedback(entry) {
+    if (!entry || !entry.id) return;
+    if (window.navigator && window.navigator.onLine === false) return;
+    if (typeof fetch !== 'function') return;
+    let settled = false;
+    const finish = success => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!success) return;
+      entry.sent = true;
+      const list = loadFeedback();
+      const stored = list.filter(item => item && item.id === entry.id)[0];
+      if (stored) { stored.sent = true; persistFeedback(list); }
+    };
+    const timer = setTimeout(() => finish(false), 12000);
+    try {
+      fetch(FEEDBACK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: 'ResumeHealth feedback — ' + entry.rating + '/5',
+          Rating: entry.rating + ' / 5',
+          Feedback: entry.message,
+          Name: entry.name || 'Anonymous',
+          Format: entry.format || 'Website',
+          Page: entry.page || location.href,
+          _template: 'table',
+          _captcha: 'false'
+        })
+      }).then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json().catch(() => ({}));
+      }).then(() => finish(true)).catch(() => finish(false));
+    } catch (err) { finish(false); }
+  }
+
+  function flushUnsentFeedback() {
+    loadFeedback().forEach(entry => {
+      if (entry && entry.sent !== true && entry.id) sendFeedback(entry);
+    });
+  }
+
+  function showToast(message, ms) {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    void toastEl.offsetWidth; /* restart the fade-in transition */
+    toastEl.classList.add('is-visible');
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+      toastHideTimer = setTimeout(() => { toastEl.hidden = true; }, 320);
+    }, ms || 4400);
+  }
+
+  function anyModalOpen() {
+    return Boolean((aboutModal && !aboutModal.hidden) || (feedbackModal && !feedbackModal.hidden));
+  }
+
+  function openDialog(modal, trigger) {
+    if (!modal) return;
+    lastFocus = trigger || document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    const card = modal.querySelector('.modal-card');
+    if (card) card.focus({ preventScroll: true });
+  }
+
+  function closeDialog(modal, opts) {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    const target = lastFocus;
+    lastFocus = null;
+    if (anyModalOpen()) return;
+    document.body.classList.remove('modal-open');
+    if (opts && opts.keepFocus) return;
+    if (target && typeof target.focus === 'function' && document.contains(target)) {
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function setFeedbackMode(mode, formatLabel) {
+    const isDownload = mode === 'download';
+    if (feedbackEyebrow) feedbackEyebrow.textContent = isDownload ? 'One last step' : 'Feedback';
+    if (feedbackTitle) feedbackTitle.textContent = isDownload ? 'Before your download, how did we do?' : 'Tell me how ResumeHealth is doing';
+    if (feedbackIntro) {
+      feedbackIntro.innerHTML = isDownload
+        ? 'Your <strong id="feedback-format">' + esc(formatLabel || 'resume') + '</strong> is ready. Leave a star rating and a line of feedback — it is required to finish the download, and it keeps ResumeHealth free.'
+        : 'Found a bug, have an idea, or just want to say thanks? Your note about <strong id="feedback-format">ResumeHealth</strong> goes straight to the person who built it.';
+    }
+    if (feedbackSubmit) feedbackSubmit.textContent = isDownload ? 'Submit feedback & download' : 'Send feedback';
+    if (feedbackCancel) feedbackCancel.textContent = isDownload ? 'Cancel' : 'Close';
+    const fineNote = document.getElementById('feedback-fine-note');
+    if (fineNote) fineNote.textContent = isDownload
+      ? 'Closing this window cancels the download.'
+      : 'Nothing is downloaded — this is just a note to the maker.';
+  }
+
+  function resetFeedbackForm() {
+    if (!feedbackForm) return;
+    feedbackForm.reset();
+    Array.prototype.forEach.call(feedbackForm.querySelectorAll('.is-invalid'), el => el.classList.remove('is-invalid'));
+    if (feedbackError) { feedbackError.hidden = true; feedbackError.textContent = ''; }
+    if (feedbackRatingLabel) feedbackRatingLabel.textContent = 'Tap a star to rate';
+  }
+
+  function openFeedback(opts) {
+    if (!feedbackModal) return;
+    opts = opts || {};
+    pendingDownload = typeof opts.run === 'function' ? opts.run : null;
+    setFeedbackMode(pendingDownload ? 'download' : 'standalone', opts.formatLabel);
+    resetFeedbackForm();
+    openDialog(feedbackModal, opts.trigger || document.activeElement);
+  }
+
+  function closeFeedback(opts) {
+    if (!feedbackModal || feedbackModal.hidden) return;
+    pendingDownload = null;
+    closeDialog(feedbackModal, opts);
+  }
+
+  function openAbout(trigger) {
+    if (!aboutModal) return;
+    openDialog(aboutModal, trigger || document.getElementById('about-open'));
+  }
+
+  function closeAbout(opts) {
+    closeDialog(aboutModal, opts);
+  }
+
+  function setFieldInvalid(fieldEl, invalid) {
+    if (fieldEl) fieldEl.classList.toggle('is-invalid', Boolean(invalid));
+  }
+
+  function showFeedbackError(msg) {
+    if (!feedbackError) return;
+    feedbackError.textContent = msg;
+    feedbackError.hidden = false;
+  }
+
+  if (feedbackForm) {
+    feedbackForm.addEventListener('change', e => {
+      const el = e.target;
+      if (!el || el.name !== 'feedback-rating') return;
+      if (feedbackRatingLabel) feedbackRatingLabel.textContent = el.value + ' of 5 — ' + (RATING_WORDS[el.value] || '');
+      setFieldInvalid(el.closest('.feedback-field'), false);
+    });
+
+    feedbackForm.addEventListener('input', e => {
+      const el = e.target;
+      if (!el) return;
+      if (el.id === 'feedback-message' || el.id === 'feedback-name') {
+        setFieldInvalid(el.closest('.feedback-field'), false);
+      }
+    });
+
+    feedbackForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const checked = feedbackForm.querySelector('input[name="feedback-rating"]:checked');
+      const firstStar = document.getElementById('fb-star-5');
+      const starField = firstStar ? firstStar.closest('.feedback-field') : null;
+      const messageField = feedbackMessage ? feedbackMessage.closest('.feedback-field') : null;
+      const message = ((feedbackMessage && feedbackMessage.value) || '').trim();
+      const missingRating = !checked;
+      const missingText = message.length < FEEDBACK_MIN_CHARS;
+      setFieldInvalid(starField, missingRating);
+      setFieldInvalid(messageField, missingText);
+      if (missingRating || missingText) {
+        let msg;
+        if (missingRating && missingText) msg = 'Please choose a star rating and write a short note before continuing.';
+        else if (missingRating) msg = 'Please choose a star rating before continuing.';
+        else msg = 'Please write a short note (at least ' + FEEDBACK_MIN_CHARS + ' characters) before continuing.';
+        showFeedbackError(msg);
+        if (missingRating) { if (firstStar) firstStar.focus(); }
+        else if (feedbackMessage) feedbackMessage.focus();
+        return;
+      }
+      if (feedbackError) { feedbackError.hidden = true; feedbackError.textContent = ''; }
+
+      const formatEl = document.getElementById('feedback-format');
+      const entry = {
+        id: 'fb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+        rating: Number(checked.value),
+        message: message.slice(0, 600),
+        name: ((feedbackName && feedbackName.value) || '').trim().slice(0, 80),
+        format: pendingDownload ? ((formatEl && formatEl.textContent) || 'Resume') : 'Website',
+        page: location.href,
+        date: new Date().toISOString(),
+        sent: false
+      };
+      const list = loadFeedback();
+      list.push(entry);
+      persistFeedback(list);
+
+      const run = pendingDownload;
+      const offline = Boolean(window.navigator && window.navigator.onLine === false);
+      pendingDownload = null;
+      closeDialog(feedbackModal, { keepFocus: true });
+      sendFeedback(entry);
+      if (offline) showToast('Thanks — your feedback is saved in this browser and will send when you are online.' + (run ? ' Your download has started.' : ''), 5200);
+      else showToast(run ? 'Thanks for the feedback — your download has started.' : 'Thanks for the feedback — it is much appreciated.', 4600);
+      /* The dialog is already hidden, so the print dialog / file save never includes it. */
+      if (run) setTimeout(run, 30);
+    });
+  }
+
+  const aboutOpeners = document.querySelectorAll('#about-open, [data-open-about]');
+  Array.prototype.forEach.call(aboutOpeners, btn => {
+    btn.addEventListener('click', () => openAbout(btn));
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open-feedback]'), btn => {
+    btn.addEventListener('click', () => {
+      if (aboutModal && !aboutModal.hidden) {
+        const returnTo = lastFocus || document.getElementById('about-open');
+        closeDialog(aboutModal, { keepFocus: true });
+        openFeedback({ trigger: returnTo });
+      } else {
+        openFeedback({ trigger: btn });
+      }
+    });
+  });
+
+  [aboutModal, feedbackModal].forEach(modal => {
+    if (!modal) return;
+    modal.addEventListener('click', e => {
+      const closer = e.target.closest('[data-close-modal]');
+      if (!closer) return;
+      if (modal === feedbackModal) closeFeedback(); else closeAbout();
+    });
+  });
+
+  /* Escape closes the top dialog (feedback first if somehow both are open);
+     Tab stays inside the dialog while it is open. */
+  function topDialog() {
+    if (feedbackModal && !feedbackModal.hidden) return feedbackModal;
+    if (aboutModal && !aboutModal.hidden) return aboutModal;
+    return null;
+  }
+
+  document.addEventListener('keydown', e => {
+    const modal = topDialog();
+    if (!modal) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      e.preventDefault();
+      if (modal === feedbackModal) closeFeedback(); else closeAbout();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = Array.prototype.slice.call(modal.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.getClientRects().length > 0);
+    if (!focusables.length) { e.preventDefault(); return; }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (!modal.contains(active)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && (active === first || active.classList.contains('modal-card'))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  window.addEventListener('online', flushUnsentFeedback);
 
   function checkFilled() {
     if (isBlank()) {
@@ -906,27 +1658,157 @@ ${RESUME_CSS}
 
   document.getElementById('download-docx').addEventListener('click', () => {
     if (!checkFilled()) return;
-    const theme = THEMES[state.design];
-    const photoBytes = state.photo ? dataUrlBytes(state.photo) : null;
-    saveFile(buildDocx(resumeContent(), theme, photoBytes), filenameBase() + '.docx');
+    openFeedback({
+      formatLabel: 'Word (.docx) file',
+      trigger: document.getElementById('download-docx'),
+      run: () => {
+        const theme = THEMES[state.design];
+        const photoBytes = state.photo ? dataUrlBytes(state.photo) : null;
+        saveFile(buildDocx(resumeContent(), theme, photoBytes), filenameBase() + '.docx');
+      }
+    });
   });
 
   document.getElementById('download-html').addEventListener('click', () => {
     if (!checkFilled()) return;
-    saveFile(buildHtml(resumeContent(), THEMES[state.design]), filenameBase() + '.html', 'text/html;charset=utf-8');
+    openFeedback({
+      formatLabel: 'HTML (.html) file',
+      trigger: document.getElementById('download-html'),
+      run: () => saveFile(buildHtml(resumeContent(), THEMES[state.design]), filenameBase() + '.html', 'text/html;charset=utf-8')
+    });
   });
 
   document.getElementById('download-txt').addEventListener('click', () => {
     if (!checkFilled()) return;
-    saveFile(buildTxt(resumeContent()), filenameBase() + '.txt');
+    openFeedback({
+      formatLabel: 'text (.txt) file',
+      trigger: document.getElementById('download-txt'),
+      run: () => saveFile(buildTxt(resumeContent()), filenameBase() + '.txt')
+    });
   });
 
   document.getElementById('print-pdf').addEventListener('click', () => {
     if (!checkFilled()) return;
-    window.print();
+    openFeedback({
+      formatLabel: 'PDF (print) file',
+      trigger: document.getElementById('print-pdf'),
+      run: () => window.print()
+    });
   });
 
+  /* ---------- Opening splash + scroll-reveal animations ---------- */
+
+  function initIntro() {
+    const overlay = document.getElementById('intro-overlay');
+    const body = document.body;
+    const revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let closed = false;
+    let autoTimer = null;
+
+    function revealAll() {
+      revealEls.forEach(el => el.classList.add('is-visible'));
+    }
+
+    function enableReveal() {
+      if (reduced || typeof IntersectionObserver === 'undefined') { revealAll(); return; }
+      body.classList.add('animate-ready');
+      /* First screenful fades in with a gentle stagger; the rest reveals on scroll. */
+      let order = 0;
+      const later = [];
+      revealEls.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight * 0.96) {
+          const delay = 70 + order * 80;
+          order += 1;
+          setTimeout(() => el.classList.add('is-visible'), delay);
+        } else {
+          later.push(el);
+        }
+      });
+      if (!later.length) return;
+      let ticking = false;
+      const revealInView = () => {
+        ticking = false;
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        later.forEach(el => {
+          if (el.classList.contains('is-visible')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh * 0.94 && rect.bottom > 0) el.classList.add('is-visible');
+        });
+      };
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        setTimeout(revealInView, 50);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', revealInView);
+      /* Catch deep links, restored scroll positions or very tall viewports. */
+      setTimeout(revealInView, 900);
+    }
+
+    if (!overlay) {
+      body.classList.remove('intro-open');
+      if (reduced) revealAll(); else body.classList.add('animate-ready');
+      return;
+    }
+
+    function closeIntro(targetHash) {
+      if (closed) return;
+      closed = true;
+      clearTimeout(autoTimer);
+      document.removeEventListener('keydown', onKey);
+      overlay.classList.add('is-leaving');
+      body.classList.remove('intro-open');
+      if (reduced) {
+        enableReveal();
+      } else {
+        body.classList.add('animate-ready');
+        setTimeout(enableReveal, 380);
+      }
+      /* The page is scroll-locked while the intro is open, so the browser cannot
+         follow #anchor links on its own. Scroll to the requested section now. */
+      if (targetHash) {
+        setTimeout(() => {
+          const target = document.getElementById(targetHash.slice(1));
+          if (!target) return;
+          if (history.replaceState) history.replaceState(null, '', targetHash);
+          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }, reduced ? 0 : 40);
+      }
+      setTimeout(() => {
+        overlay.hidden = true;
+        overlay.classList.remove('is-leaving');
+      }, reduced ? 0 : 720);
+    }
+
+    function onKey(e) { if (e.key === 'Escape') closeIntro(); }
+
+    Array.prototype.forEach.call(overlay.querySelectorAll('.intro-action, #intro-skip'), el => {
+      el.addEventListener('click', ev => {
+        let hash = '';
+        if (el.classList.contains('intro-action')) {
+          const href = el.getAttribute('href') || '';
+          if (href.charAt(0) === '#') { hash = href; ev.preventDefault(); }
+        }
+        closeIntro(hash);
+      });
+    });
+    document.addEventListener('keydown', onKey);
+    /* Opening sequence timeline: the CSS build plays out over ~5 s (title shimmer
+       lands around 4.4–5.9 s), then the splash holds and auto-dismisses at 9.2 s.
+       With the 0.65 s fade that makes the full opening animation ≈ 9.9 s — inside
+       the 5–10 s window. Reduced-motion users get a static splash for 5.2 s.
+       Skip, Esc and the action buttons still close it immediately. */
+    const introDuration = reduced ? 5200 : 9200;
+    autoTimer = setTimeout(() => closeIntro(), introDuration);
+  }
+
+  initIntro();
   renderForm();
   updateDesignUi();
   renderPreview();
+  /* Retry any feedback that could not be delivered earlier (e.g. offline). */
+  flushUnsentFeedback();
 })();
