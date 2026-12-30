@@ -189,6 +189,73 @@
       (theme.photoPos ? ' theme-photo theme-photo-' + theme.photoPos : '');
   }
 
+  /* ---------- Template customisation overrides (font / accent / alignment) ----------
+     Used by the V2 template marketplace previews and when a template is applied to
+     the builder. Overrides are stored in state.styleOverrides and affect the live
+     preview, HTML export and DOCX export. */
+  const OVERRIDE_FONTS = {
+    'Calibri': 'Calibri, "Segoe UI", Arial, sans-serif',
+    'Georgia': 'Georgia, "Times New Roman", serif',
+    'Arial': 'Arial, Helvetica, sans-serif',
+    'Cambria': 'Cambria, Georgia, serif',
+    'Garamond': 'Garamond, Georgia, serif',
+    'Segoe UI': '"Segoe UI", Calibri, Arial, sans-serif',
+    'Trebuchet MS': '"Trebuchet MS", "Segoe UI", sans-serif'
+  };
+
+  function normalizeOverrides(o) {
+    if (!o || typeof o !== 'object') return null;
+    const out = {};
+    if (typeof o.font === 'string' && OVERRIDE_FONTS[o.font]) out.font = o.font;
+    if (typeof o.accent === 'string' && /^#[0-9a-f]{6}$/i.test(o.accent)) out.accent = o.accent.toLowerCase();
+    if (o.align === 'left' || o.align === 'center') out.align = o.align;
+    return Object.keys(out).length ? out : null;
+  }
+
+  function mixHex(hexA, hexB, weight) {
+    const a = hex(hexA), b = hex(hexB), w = Math.max(0, Math.min(1, weight));
+    let out = '';
+    for (let i = 0; i < 3; i++) {
+      const x = parseInt(a.slice(i * 2, i * 2 + 2), 16), y = parseInt(b.slice(i * 2, i * 2 + 2), 16);
+      out += Math.round(x + (y - x) * w).toString(16).padStart(2, '0');
+    }
+    return out.toUpperCase();
+  }
+
+  function mergedTheme(design, overrides) {
+    const base = THEMES[design] || THEMES['fresher-clean'];
+    const o = normalizeOverrides(overrides);
+    if (!o) return base;
+    const theme = Object.assign({}, base);
+    if (o.font) theme.font = o.font;
+    if (o.accent) {
+      theme.accent = o.accent;
+      theme.heading = o.accent;
+      theme.divider = o.accent;
+      theme.highlight = o.accent;
+      theme.highlightBg = mixHex(o.accent, '#ffffff', 0.9);
+      if (String(base.titleColor).toLowerCase() === String(base.accent).toLowerCase()) theme.titleColor = o.accent;
+    }
+    if (o.align) theme.align = o.align;
+    return theme;
+  }
+
+  /* Inline CSS custom properties for the .resume-sheet element (preview + template cards). */
+  function overrideStyle(design, overrides) {
+    const base = THEMES[design] || THEMES['fresher-clean'];
+    const o = normalizeOverrides(overrides);
+    if (!o) return '';
+    const theme = mergedTheme(design, o);
+    const decls = [];
+    if (o.font) decls.push('--rs-font: ' + OVERRIDE_FONTS[o.font]);
+    if (o.accent) {
+      decls.push('--rs-accent: ' + o.accent, '--rs-heading: ' + o.accent, '--rs-divider: ' + o.accent, '--rs-highlight: ' + o.accent, '--rs-highlight-bg: #' + theme.highlightBg);
+      if (String(base.titleColor).toLowerCase() === String(base.accent).toLowerCase()) decls.push('--rs-title: ' + o.accent);
+    }
+    if (o.align) decls.push('--rs-align: ' + o.align);
+    return decls.join(';') + (decls.length ? ';' : '');
+  }
+
   /* All resume-sheet styling lives here so preview, print and downloaded HTML match. */
   const RESUME_CSS = `
 .resume-sheet {
@@ -365,7 +432,7 @@
     const s = {
       design: 'fresher-clean', photo: '',
       fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '',
-      summary: '', skills: '', extras: ''
+      summary: '', skills: '', extras: '', styleOverrides: null
     };
     ALL_GROUPS.forEach(group => { s[group] = [emptyItem(group)]; });
     return s;
@@ -495,6 +562,7 @@
     const base = emptyState();
     if (!saved || typeof saved !== 'object') return base;
     if (THEMES[saved.design]) base.design = saved.design;
+    base.styleOverrides = normalizeOverrides(saved.styleOverrides);
     if (typeof saved.photo === 'string' && /^data:image\/png;base64,/.test(saved.photo)) base.photo = saved.photo;
     TEXT_FIELDS.forEach(k => { if (typeof saved[k] === 'string') base[k] = saved[k]; });
     ALL_GROUPS.forEach(group => {
@@ -636,8 +704,8 @@
     })).filter(x => x.heading || x.dates || x.bullets.length);
   }
 
-  function resumeContent() {
-    const theme = THEMES[state.design] || THEMES['fresher-clean'];
+  function resumeContent(themeOverride) {
+    const theme = themeOverride || THEMES[state.design] || THEMES['fresher-clean'];
     const fresher = theme.mode === 'fresher';
     const contact = [state.email, state.phone, state.location, state.website].map(s => s.trim()).filter(Boolean);
     const summary = state.summary.trim();
@@ -783,8 +851,9 @@
 
   function renderPreview() {
     const target = document.getElementById('resume-preview');
-    const theme = THEMES[state.design] || THEMES['fresher-clean'];
+    const theme = mergedTheme(state.design, state.styleOverrides);
     target.className = themeClasses(state.design);
+    target.setAttribute('style', overrideStyle(state.design, state.styleOverrides));
     updateHealth();
     if (isBlank() && !(theme.photoPos && !state.photo)) {
       target.innerHTML = '<p class="resume-empty" style="text-align:center;margin-top:120px;">Your resume preview will appear here as you type.<br><br>Or click <strong>Load ' +
@@ -808,12 +877,16 @@
     renderPhotoField();
   }
 
-  function selectDesign(design) {
-    if (!THEMES[design]) return;
+  function selectDesign(design, overrides) {
+    if (!THEMES[design]) return false;
+    const prevDesign = state.design;
     state.design = design;
+    if (overrides !== undefined) state.styleOverrides = normalizeOverrides(overrides);
+    else if (prevDesign !== design) state.styleOverrides = null;
     updateDesignUi();
     renderPreview();
     scheduleSave();
+    return true;
   }
 
   function updateAll() { renderPreview(); scheduleSave(); }
@@ -1100,6 +1173,7 @@
 
   function buildHtml(c, theme) {
     const body = isBlank() ? '<p>[Fill in your details to create your resume.]</p>' : resumeMarkup(theme, c, false);
+    const overrides = overrideStyle(state.design, state.styleOverrides);
     return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(c.name || 'My Resume')} — Resume (${esc(theme.name)} design)</title>
@@ -1108,6 +1182,7 @@ body{margin:0;background:#eef2f7;font-family:Arial,sans-serif;color:#243044;padd
 .resume-sheet{max-width:820px;margin:0 auto}
 @media print{body{background:#fff;padding:0}.resume-sheet{max-width:none}}
 ${RESUME_CSS}
+${overrides ? '.resume-sheet{' + overrides + '}' : ''}
 </style></head><body><article class="${themeClasses(state.design)}">${body}</article></body></html>`;
   }
 
@@ -1662,9 +1737,9 @@ ${RESUME_CSS}
       formatLabel: 'Word (.docx) file',
       trigger: document.getElementById('download-docx'),
       run: () => {
-        const theme = THEMES[state.design];
+        const theme = mergedTheme(state.design, state.styleOverrides);
         const photoBytes = state.photo ? dataUrlBytes(state.photo) : null;
-        saveFile(buildDocx(resumeContent(), theme, photoBytes), filenameBase() + '.docx');
+        saveFile(buildDocx(resumeContent(theme), theme, photoBytes), filenameBase() + '.docx');
       }
     });
   });
@@ -1674,7 +1749,7 @@ ${RESUME_CSS}
     openFeedback({
       formatLabel: 'HTML (.html) file',
       trigger: document.getElementById('download-html'),
-      run: () => saveFile(buildHtml(resumeContent(), THEMES[state.design]), filenameBase() + '.html', 'text/html;charset=utf-8')
+      run: () => { const theme = mergedTheme(state.design, state.styleOverrides); saveFile(buildHtml(resumeContent(theme), theme), filenameBase() + '.html', 'text/html;charset=utf-8'); }
     });
   });
 
@@ -1804,6 +1879,48 @@ ${RESUME_CSS}
     const introDuration = reduced ? 5200 : 9200;
     autoTimer = setTimeout(() => closeIntro(), introDuration);
   }
+
+  /* ---------- Public bridge for ResumeHealth V2 tools (v2/*.js) ---------- */
+  function cloneState() { return JSON.parse(JSON.stringify(state)); }
+
+  function previewMarkup(id, overrides) {
+    const design = THEMES[id] ? id : state.design;
+    const o = normalizeOverrides(overrides);
+    const theme = mergedTheme(design, o);
+    let html = '';
+    if (!isBlank()) html = resumeMarkup(theme, resumeContent(theme), false);
+    return { className: themeClasses(design), style: overrideStyle(design, o), html: html };
+  }
+
+  function applyState(next) {
+    if (!next || typeof next !== 'object') return false;
+    try {
+      state = normalize(next);
+      clearTimeout(saveTimer);
+      renderForm();
+      updateDesignUi();
+      renderPreview();
+      scheduleSave();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window.ResumeHealthApp = {
+    getState: cloneState,
+    applyState: applyState,
+    selectDesign: selectDesign,
+    getDesigns: function () {
+      return Object.keys(THEMES).map(function (id) {
+        const t = THEMES[id];
+        return { id: id, name: t.name, mode: t.mode, tag: t.tag || '', layout: t.layout, photoPos: t.photoPos || '' };
+      });
+    },
+    previewMarkup: previewMarkup,
+    getResumeText: function () { return buildTxt(resumeContent(mergedTheme(state.design, state.styleOverrides))); },
+    hasContent: function () { return !isBlank(); }
+  };
 
   initIntro();
   renderForm();

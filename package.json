@@ -1,0 +1,14 @@
+{
+  "name": "resumehealth",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ResumeHealth V2 — Build. Analyze. Improve. Get Hired. A privacy-first AI career platform with a resume builder, analyzer, ATS checker, job matcher, cover letters, interview prep, portfolio generator, skill-gap analyzer and job board.",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "start": "node scripts/dev-server.js",
+    "test:api": "node scripts/smoke-api.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
