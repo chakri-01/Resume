@@ -145,7 +145,7 @@ Pick one provider and set its key (and optionally the provider/model):
 - Gemini: `GEMINI_API_KEY=AIza...`
 - OpenRouter: `OPENROUTER_API_KEY=sk-or-...`
 
-The browser only calls `/api/ai` with a role (`analyze`, `ats`, `match`, `cover-letter`) and text (max 24,000 characters). The function validates the request, picks the provider, calls it server-side and returns `{ text, provider, model }`. Errors come back as `AI_PROVIDER_ERROR` (502); a missing key returns `503 AI_NOT_CONFIGURED` and the UI hides/disables the AI buttons accordingly. Without any key every tool still works on the local deterministic engine.
+The browser only calls `/api/ai` with a `messages` array (`[{ role: "system" | "user" | "assistant", content: "..." }]`, max 8 messages / 24,000 characters, at least one `user` message). The function validates the request, picks the provider, calls it server-side and returns `{ ok, text, provider, model }`. Errors come back as `AI_PROVIDER_ERROR` (502); a missing key returns `503 AI_NOT_CONFIGURED` and the UI hides/disables the AI buttons accordingly. Without any key every tool still works on the local deterministic engine.
 
 ## Jobs portal
 
@@ -175,8 +175,8 @@ Useful quick checks:
 
 - `GET /api/health` — configuration summary.
 - `GET /api/jobs?q=developer&remote=true` — live listings.
-- `POST /api/ai` with `{ "role": "cover-letter", "user": "..." }` — AI proxy (503 until a key is set).
-- `GET /api/portfolio?id=<slug>` / `POST /api/portfolio` — public portfolios (503 until Supabase is set).
+- `POST /api/ai` with `{ "messages": [{ "role": "user", "content": "..." }] }` — AI proxy (503 `AI_NOT_CONFIGURED` until a key is set).
+- `GET /api/portfolio?s=<slug>` / `POST /api/portfolio` with `{ "data": { ... } }` — public portfolios (503 `DB_NOT_CONFIGURED` until Supabase is set).
 - `POST /api/checkout` / `GET /api/entitlement` — premium unlocks (503 until Stripe + secret are set).
 
 ## Deploying to Vercel
