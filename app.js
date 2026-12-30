@@ -5,7 +5,10 @@
 
   const STORAGE_KEY = 'resumehealth-v1';
   const LEGACY_KEYS = ['unlimited-resume-v3', 'unlimited-resume-v2', 'unlimited-resume-v1'];
-  const TEXT_FIELDS = ['fullName', 'jobTitle', 'email', 'phone', 'location', 'website', 'summary', 'skills', 'extras'];
+  const TEXT_FIELDS = ['fullName', 'jobTitle', 'email', 'phone', 'location', 'website', 'summary', 'skills', 'extras', 'languages'];
+  const BASE_SECTION_KEYS = ['summary', 'experience', 'internships', 'hackathons', 'projects', 'education', 'skills', 'languages', 'extras'];
+  const SECTION_KEY_RE = /^(summary|experience|internships|hackathons|projects|education|skills|languages|extras|custom:[a-z0-9-]{1,40})$/;
+  const MAX_CUSTOM_SECTIONS = 8;
 
   /* Visual tokens shared by preview, print, HTML export and DOCX export. */
   const STYLE_THEMES = {
@@ -432,11 +435,35 @@
     const s = {
       design: 'fresher-clean', photo: '',
       fullName: '', jobTitle: '', email: '', phone: '', location: '', website: '',
-      summary: '', skills: '', extras: '', styleOverrides: null
+      summary: '', skills: '', extras: '', languages: '',
+      styleOverrides: null, customSections: [], sectionOrder: []
     };
     ALL_GROUPS.forEach(group => { s[group] = [emptyItem(group)]; });
     return s;
   };
+
+  /* Custom sections: user-defined blocks (title + one bullet per line). */
+  function newCustomSection(title, content) {
+    return {
+      id: 'cs-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      title: str(title).slice(0, 80),
+      content: str(content).slice(0, 1500)
+    };
+  }
+
+  function sanitizeSectionOrder(order, customSections) {
+    if (!Array.isArray(order)) return [];
+    const customKeys = (customSections || []).map(c => 'custom:' + c.id);
+    const seen = {};
+    const out = [];
+    order.slice(0, 40).forEach(k => {
+      if (typeof k !== 'string' || !SECTION_KEY_RE.test(k) || seen[k]) return;
+      if (k.indexOf('custom:') === 0 && customKeys.indexOf(k) === -1) return;
+      seen[k] = true;
+      out.push(k);
+    });
+    return out;
+  }
 
   /* Realistic fresher example: internships, hackathons and projects carry the page. */
   const sampleFresherState = () => ({
@@ -450,6 +477,7 @@
     summary: 'Final-year Computer Science graduate with two internships and a national hackathon win. I build accessible web applications with React and Node.js, and enjoy turning rough ideas into working prototypes with cross-functional teams.',
     skills: 'JavaScript, React, Node.js, Python, SQL, Git, REST APIs, Docker, Problem solving',
     extras: 'Google Cloud Associate Cloud Engineer (2025)\nMeta Front-End Developer Professional Certificate (2024)\nSmart India Hackathon — National Winner (2024)',
+    languages: 'English, Hindi, Telugu',
     experience: [emptyItem('experience')],
     internships: [
       {
@@ -516,7 +544,8 @@
     website: 'linkedin.com/in/alexmorgan',
     summary: 'Product designer with 5+ years of experience turning complex workflows into simple, accessible interfaces. Comfortable working closely with engineering and product teams from discovery through launch.',
     skills: 'UI design, Figma, Design systems, User research, Prototyping, HTML & CSS, Accessibility',
-    extras: 'Google UX Design Certificate (2023)\nFluent in English and Spanish',
+    extras: 'Google UX Design Certificate (2023)\nFigma Advanced Prototyping — certified (2022)',
+    languages: 'English, Spanish',
     experience: [
       {
         title: 'Senior Product Designer',
@@ -574,6 +603,17 @@
         });
       }
     });
+    if (Array.isArray(saved.customSections)) {
+      const usedIds = {};
+      base.customSections = saved.customSections.slice(0, MAX_CUSTOM_SECTIONS).map((item, i) => {
+        const src = item && typeof item === 'object' ? item : {};
+        let id = (typeof src.id === 'string' && /^[a-z0-9-]{1,40}$/.test(src.id)) ? src.id : 'cs-' + (i + 1);
+        while (usedIds[id]) id = id + '-' + i;
+        usedIds[id] = true;
+        return { id: id, title: str(src.title).slice(0, 80), content: str(src.content).slice(0, 1500) };
+      });
+    }
+    base.sectionOrder = sanitizeSectionOrder(saved.sectionOrder, base.customSections);
     return base;
   }
 
@@ -590,6 +630,7 @@
   function isBlank() {
     if (state.photo) return false;
     if (!TEXT_FIELDS.every(k => !state[k].trim())) return false;
+    if (state.customSections.some(c => c.title.trim() || c.content.trim())) return false;
     return ALL_GROUPS.every(group => state[group].every(item => GROUP_FIELDS[group].every(f => !item[f].trim())));
   }
 
@@ -662,9 +703,156 @@
     notice.hidden = !(state.photo && !THEMES[state.design].photoPos);
   }
 
+  const SECTION_LABELS = {
+    summary: 'Professional summary', experience: 'Work experience', internships: 'Internships',
+    hackathons: 'Hackathons & achievements', projects: 'Projects', education: 'Education',
+    skills: 'Skills', languages: 'Languages', extras: 'Certifications & extras'
+  };
+
+  function sectionLabel(key) {
+    if (SECTION_LABELS[key]) return SECTION_LABELS[key];
+    if (key.indexOf('custom:') === 0) {
+      const id = key.slice(7);
+      const cs = state.customSections.filter(c => c.id === id)[0];
+      return (cs && cs.title.trim()) || 'Custom section';
+    }
+    return key;
+  }
+
+  function renderCustomSections() {
+    const container = document.getElementById('custom-sections-list');
+    if (!container) return;
+    if (!state.customSections.length) {
+      container.innerHTML = '<p class="hint custom-empty">No custom sections yet. Add one for publications, volunteering, patents, coursework or anything else.</p>';
+      return;
+    }
+    container.innerHTML = state.customSections.map((cs, i) => `
+      <div class="repeat-card custom-section-card" data-custom-id="${esc(cs.id)}">
+        <div class="repeat-card-head">
+          <span class="repeat-card-title">Custom section ${i + 1}</span>
+          <button type="button" class="btn-danger" data-remove-custom="${esc(cs.id)}" aria-label="Remove custom section ${i + 1}">Remove</button>
+        </div>
+        <div class="field">
+          <label for="cs-${esc(cs.id)}-title">Section title</label>
+          <input id="cs-${esc(cs.id)}-title" type="text" data-cs-field="title" maxlength="80" value="${esc(cs.title)}" placeholder="Publications">
+        </div>
+        <div class="field">
+          <label for="cs-${esc(cs.id)}-content">Items (one per line)</label>
+          <textarea id="cs-${esc(cs.id)}-content" rows="3" data-cs-field="content" maxlength="1500" placeholder="Paper title — Journal / Conference, Year">${esc(cs.content)}</textarea>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderSectionOrder() {
+    const list = document.getElementById('section-order-list');
+    if (!list) return;
+    const keys = effectiveSectionOrder();
+    list.innerHTML = keys.map((key, i) => `
+      <li class="section-order-row" draggable="true" data-section-key="${esc(key)}">
+        <span class="section-drag" aria-hidden="true">⋮⋮</span>
+        <span class="section-order-label">${esc(sectionLabel(key))}</span>
+        <span class="section-order-actions">
+          <button type="button" class="section-move" data-move-section="${esc(key)}" data-dir="-1" aria-label="Move ${esc(sectionLabel(key))} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="section-move" data-move-section="${esc(key)}" data-dir="1" aria-label="Move ${esc(sectionLabel(key))} down" ${i === keys.length - 1 ? 'disabled' : ''}>↓</button>
+        </span>
+      </li>`).join('');
+    list.dataset.order = keys.join('|');
+  }
+
+  function moveSection(key, dir) {
+    const keys = effectiveSectionOrder();
+    const i = keys.indexOf(key);
+    const j = i + dir;
+    if (i === -1 || j < 0 || j >= keys.length) return;
+    keys[i] = keys[j];
+    keys[j] = key;
+    state.sectionOrder = keys;
+    renderSectionOrder();
+    renderPreview();
+    scheduleSave();
+  }
+
+  function reorderSection(dragKey, targetKey, after) {
+    if (!dragKey || !targetKey || dragKey === targetKey) return;
+    const keys = effectiveSectionOrder().filter(k => k !== dragKey);
+    let idx = keys.indexOf(targetKey);
+    if (idx === -1) return;
+    if (after) idx += 1;
+    keys.splice(idx, 0, dragKey);
+    state.sectionOrder = keys;
+    renderSectionOrder();
+    renderPreview();
+    scheduleSave();
+  }
+
+  function initSectionOrderDnD() {
+    const list = document.getElementById('section-order-list');
+    if (!list) return;
+    let dragKey = null;
+    const clearMarks = () => {
+      Array.prototype.forEach.call(list.querySelectorAll('.section-order-row'), row => {
+        row.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after');
+      });
+    };
+    list.addEventListener('dragstart', e => {
+      const row = e.target.closest && e.target.closest('.section-order-row');
+      if (!row) return;
+      dragKey = row.dataset.sectionKey;
+      row.classList.add('is-dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', dragKey); } catch (err) { /* ignore */ }
+      }
+    });
+    list.addEventListener('dragover', e => {
+      const row = e.target.closest && e.target.closest('.section-order-row');
+      if (!row || !dragKey) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const rect = row.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      Array.prototype.forEach.call(list.querySelectorAll('.section-order-row'), r => {
+        if (r !== row) r.classList.remove('is-drop-before', 'is-drop-after');
+      });
+      if (row.dataset.sectionKey !== dragKey) {
+        row.classList.toggle('is-drop-after', after);
+        row.classList.toggle('is-drop-before', !after);
+      }
+    });
+    list.addEventListener('drop', e => {
+      const row = e.target.closest && e.target.closest('.section-order-row');
+      if (!row || !dragKey) return;
+      e.preventDefault();
+      const rect = row.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      const target = row.dataset.sectionKey;
+      const dragged = dragKey;
+      dragKey = null;
+      clearMarks();
+      reorderSection(dragged, target, after);
+    });
+    list.addEventListener('dragend', () => { dragKey = null; clearMarks(); });
+  }
+
+  function renderStyleControls() {
+    const fontSel = document.getElementById('style-font');
+    const accentInput = document.getElementById('style-accent');
+    const alignSel = document.getElementById('style-align');
+    const resetBtn = document.getElementById('style-reset');
+    const base = THEMES[state.design] || THEMES['fresher-clean'];
+    const o = normalizeOverrides(state.styleOverrides) || {};
+    if (fontSel) fontSel.value = o.font || '';
+    if (accentInput) accentInput.value = (o.accent || base.accent || '#2563eb').toLowerCase();
+    if (alignSel) alignSel.value = o.align || '';
+    if (resetBtn) resetBtn.disabled = !normalizeOverrides(state.styleOverrides);
+  }
+
   function renderForm() {
     setStaticInputs();
     ALL_GROUPS.forEach(renderRepeatList);
+    renderCustomSections();
+    renderSectionOrder();
+    renderStyleControls();
     renderPhotoField();
   }
 
@@ -692,6 +880,7 @@
     if (sampleBtn) sampleBtn.textContent = fresher ? 'Load fresher example' : 'Load experienced example';
     const photoNotice = document.getElementById('photo-notice');
     if (photoNotice) photoNotice.hidden = !(state.photo && !theme.photoPos);
+    renderSectionOrder();
   }
 
   /* ---------- Shared content model ---------- */
@@ -736,13 +925,48 @@
 
     if (education.length) sections.push({ key: 'education', title: 'Education', type: 'items', items: education });
     if (skills.length) sections.push({ key: 'skills', title: 'Skills', type: 'skills', items: skills });
+    const languages = state.languages.split(',').map(s => s.trim()).filter(Boolean);
+    if (languages.length) sections.push({ key: 'languages', title: 'Languages', type: 'skills', items: languages });
     if (extras.length) sections.push({
       key: 'extras',
       title: fresher ? 'Certifications & Achievements' : 'Certifications & Extras',
       type: 'bullets', items: extras
     });
+    /* User-defined sections: kept only when they have a title and at least one line. */
+    state.customSections.forEach(cs => {
+      const title = cs.title.trim();
+      const items = bulletLines(cs.content);
+      if (!title || !items.length) return;
+      sections.push({ key: 'custom:' + cs.id, title: title.slice(0, 80), type: 'bullets', items: items, custom: true });
+    });
 
-    return { name: state.fullName.trim(), jobTitle: state.jobTitle.trim(), contact, sections, fresher };
+    const ordered = applySectionOrder(sections, state.sectionOrder);
+    return { name: state.fullName.trim(), jobTitle: state.jobTitle.trim(), contact, sections: ordered, fresher };
+  }
+
+  /* Sort visible sections by the user's saved order. Sections without a position keep
+     their natural order, after the ones that have one. */
+  function applySectionOrder(sections, order) {
+    if (!Array.isArray(order) || !order.length) return sections;
+    const pos = key => { const i = order.indexOf(key); return i === -1 ? 100000 : i; };
+    return sections.map((sec, i) => ({ sec, i }))
+      .sort((a, b) => (pos(a.sec.key) - pos(b.sec.key)) || (a.i - b.i))
+      .map(x => x.sec);
+  }
+
+  /* The order shown in the editor: the user's saved order first, then any section
+     that applies to the current track but has not been positioned yet. */
+  function defaultSectionKeys() {
+    const fresher = (THEMES[state.design] || THEMES['fresher-clean']).mode === 'fresher';
+    return fresher
+      ? ['summary', 'internships', 'hackathons', 'projects', 'education', 'skills', 'languages', 'extras']
+      : ['summary', 'experience', 'education', 'skills', 'languages', 'extras'];
+  }
+
+  function effectiveSectionOrder() {
+    const all = defaultSectionKeys().concat(state.customSections.map(cs => 'custom:' + cs.id));
+    const stored = (state.sectionOrder || []).filter(k => all.indexOf(k) !== -1);
+    return stored.concat(all.filter(k => stored.indexOf(k) === -1));
   }
 
   /* ---------- Shared HTML markup for preview and HTML export ---------- */
@@ -873,6 +1097,7 @@
     document.getElementById('design-select').value = state.design;
     document.getElementById('current-design-name').textContent = THEMES[state.design].name;
     document.getElementById('current-design-blank').href = 'assets/templates/' + state.design + '-resume-template.docx';
+    renderStyleControls();
     updateModeUi();
     renderPhotoField();
   }
@@ -1237,6 +1462,16 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
       updateAll();
       return;
     }
+    const csCard = el.closest('.custom-section-card');
+    if (csCard && el.dataset.csField) {
+      const item = state.customSections.filter(c => c.id === csCard.dataset.customId)[0];
+      if (item) {
+        item[el.dataset.csField] = el.value;
+        renderSectionOrder();
+        updateAll();
+      }
+      return;
+    }
     const card = el.closest('.repeat-card');
     if (card && el.dataset.field) {
       state[card.dataset.group][Number(card.dataset.index)][el.dataset.field] = el.value;
@@ -1245,6 +1480,21 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
   });
 
   form.addEventListener('click', e => {
+    const removeCustom = e.target.closest('[data-remove-custom]');
+    if (removeCustom) {
+      const id = removeCustom.dataset.removeCustom;
+      state.customSections = state.customSections.filter(c => c.id !== id);
+      state.sectionOrder = (state.sectionOrder || []).filter(k => k !== 'custom:' + id);
+      renderCustomSections();
+      renderSectionOrder();
+      updateAll();
+      return;
+    }
+    const moveBtn = e.target.closest('[data-move-section]');
+    if (moveBtn) {
+      moveSection(moveBtn.dataset.moveSection, Number(moveBtn.dataset.dir));
+      return;
+    }
     const btn = e.target.closest('[data-remove]');
     if (!btn) return;
     const group = btn.dataset.remove;
@@ -1312,6 +1562,47 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
     const btn = document.getElementById(pair[0]);
     if (btn) btn.addEventListener('click', () => addRepeatItem(pair[1]));
   });
+
+  const addCustomBtn = document.getElementById('add-custom-section');
+  if (addCustomBtn) {
+    addCustomBtn.addEventListener('click', () => {
+      if (state.customSections.length >= MAX_CUSTOM_SECTIONS) {
+        showToast('You can add up to ' + MAX_CUSTOM_SECTIONS + ' custom sections.', 3600);
+        return;
+      }
+      state.customSections.push(newCustomSection('', ''));
+      renderCustomSections();
+      renderSectionOrder();
+      const inputs = document.querySelectorAll('#custom-sections-list .custom-section-card:last-child input');
+      if (inputs[0]) inputs[0].focus();
+      scheduleSave();
+    });
+  }
+
+  /* Style customisation: font, accent colour and header alignment are saved as
+     state.styleOverrides and applied to preview, HTML and DOCX exports. */
+  function setStyleOverride(patch) {
+    const next = Object.assign({}, normalizeOverrides(state.styleOverrides) || {}, patch);
+    state.styleOverrides = normalizeOverrides(next);
+    renderStyleControls();
+    renderPreview();
+    scheduleSave();
+  }
+
+  const styleFontSel = document.getElementById('style-font');
+  if (styleFontSel) styleFontSel.addEventListener('change', e => setStyleOverride({ font: e.target.value }));
+  const styleAccentInput = document.getElementById('style-accent');
+  if (styleAccentInput) styleAccentInput.addEventListener('input', e => setStyleOverride({ accent: e.target.value }));
+  const styleAlignSel = document.getElementById('style-align');
+  if (styleAlignSel) styleAlignSel.addEventListener('change', e => setStyleOverride({ align: e.target.value }));
+  const styleResetBtn = document.getElementById('style-reset');
+  if (styleResetBtn) styleResetBtn.addEventListener('click', () => {
+    state.styleOverrides = null;
+    renderStyleControls();
+    renderPreview();
+    scheduleSave();
+  });
+  initSectionOrderDnD();
 
   document.querySelectorAll('.design-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -1411,10 +1702,10 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
   });
 
   /* ---------- About the owner, feedback + toast ----------
-     Every download goes through openFeedback(): the file is only produced after
-     a valid star rating + note is submitted. Closing the dialog cancels the
-     download. Feedback is kept in localStorage first (never lost) and sent to
-     the owner's inbox through FormSubmit; unsent entries are retried later. */
+     Downloads are always free and never depend on feedback. Feedback is optional:
+     the footer / About dialog can open this note form at any time. Entries are
+     kept in localStorage first (never lost) and sent to the owner's inbox through
+     FormSubmit; unsent entries are retried later. */
 
   const OWNER_EMAIL = 'chakraphanidharbellani@gmail.com';
   const FEEDBACK_STORAGE_KEY = 'resumehealth-feedback-v1';
@@ -1436,7 +1727,6 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
   const feedbackName = document.getElementById('feedback-name');
   const toastEl = document.getElementById('toast');
 
-  let pendingDownload = null;   /* function to run once feedback is submitted */
   let lastFocus = null;         /* element focus returns to when a dialog closes */
   let toastTimer = null;
   let toastHideTimer = null;
@@ -1536,21 +1826,14 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
     }
   }
 
-  function setFeedbackMode(mode, formatLabel) {
-    const isDownload = mode === 'download';
-    if (feedbackEyebrow) feedbackEyebrow.textContent = isDownload ? 'One last step' : 'Feedback';
-    if (feedbackTitle) feedbackTitle.textContent = isDownload ? 'Before your download, how did we do?' : 'Tell me how ResumeHealth is doing';
+  function setFeedbackCopy() {
+    if (feedbackEyebrow) feedbackEyebrow.textContent = 'Feedback';
+    if (feedbackTitle) feedbackTitle.textContent = 'Tell me how ResumeHealth is doing';
     if (feedbackIntro) {
-      feedbackIntro.innerHTML = isDownload
-        ? 'Your <strong id="feedback-format">' + esc(formatLabel || 'resume') + '</strong> is ready. Leave a star rating and a line of feedback — it is required to finish the download, and it keeps ResumeHealth free.'
-        : 'Found a bug, have an idea, or just want to say thanks? Your note about <strong id="feedback-format">ResumeHealth</strong> goes straight to the person who built it.';
+      feedbackIntro.innerHTML = 'Found a bug, have an idea, or just want to say thanks? Your note about <strong id="feedback-format">ResumeHealth</strong> goes straight to the person who built it.';
     }
-    if (feedbackSubmit) feedbackSubmit.textContent = isDownload ? 'Submit feedback & download' : 'Send feedback';
-    if (feedbackCancel) feedbackCancel.textContent = isDownload ? 'Cancel' : 'Close';
-    const fineNote = document.getElementById('feedback-fine-note');
-    if (fineNote) fineNote.textContent = isDownload
-      ? 'Closing this window cancels the download.'
-      : 'Nothing is downloaded — this is just a note to the maker.';
+    if (feedbackSubmit) feedbackSubmit.textContent = 'Send feedback';
+    if (feedbackCancel) feedbackCancel.textContent = 'Close';
   }
 
   function resetFeedbackForm() {
@@ -1564,15 +1847,13 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
   function openFeedback(opts) {
     if (!feedbackModal) return;
     opts = opts || {};
-    pendingDownload = typeof opts.run === 'function' ? opts.run : null;
-    setFeedbackMode(pendingDownload ? 'download' : 'standalone', opts.formatLabel);
+    setFeedbackCopy();
     resetFeedbackForm();
     openDialog(feedbackModal, opts.trigger || document.activeElement);
   }
 
   function closeFeedback(opts) {
     if (!feedbackModal || feedbackModal.hidden) return;
-    pendingDownload = null;
     closeDialog(feedbackModal, opts);
   }
 
@@ -1634,13 +1915,12 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
       }
       if (feedbackError) { feedbackError.hidden = true; feedbackError.textContent = ''; }
 
-      const formatEl = document.getElementById('feedback-format');
       const entry = {
         id: 'fb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
         rating: Number(checked.value),
         message: message.slice(0, 600),
         name: ((feedbackName && feedbackName.value) || '').trim().slice(0, 80),
-        format: pendingDownload ? ((formatEl && formatEl.textContent) || 'Resume') : 'Website',
+        format: 'Website',
         page: location.href,
         date: new Date().toISOString(),
         sent: false
@@ -1648,16 +1928,15 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
       const list = loadFeedback();
       list.push(entry);
       persistFeedback(list);
+      try {
+        window.dispatchEvent(new CustomEvent('resumehealth:feedback', { detail: entry }));
+      } catch (err) { /* very old browsers */ }
 
-      const run = pendingDownload;
       const offline = Boolean(window.navigator && window.navigator.onLine === false);
-      pendingDownload = null;
       closeDialog(feedbackModal, { keepFocus: true });
       sendFeedback(entry);
-      if (offline) showToast('Thanks — your feedback is saved in this browser and will send when you are online.' + (run ? ' Your download has started.' : ''), 5200);
-      else showToast(run ? 'Thanks for the feedback — your download has started.' : 'Thanks for the feedback — it is much appreciated.', 4600);
-      /* The dialog is already hidden, so the print dialog / file save never includes it. */
-      if (run) setTimeout(run, 30);
+      if (offline) showToast('Thanks — your feedback is saved in this browser and will send when you are online.', 5200);
+      else showToast('Thanks for the feedback — it is much appreciated.', 4600);
     });
   }
 
@@ -1731,44 +2010,32 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
     return true;
   }
 
+  /* Downloads are always free: no sign-up, no feedback gate. Feedback is optional
+     and lives behind the footer / About "Send feedback" buttons. */
   document.getElementById('download-docx').addEventListener('click', () => {
     if (!checkFilled()) return;
-    openFeedback({
-      formatLabel: 'Word (.docx) file',
-      trigger: document.getElementById('download-docx'),
-      run: () => {
-        const theme = mergedTheme(state.design, state.styleOverrides);
-        const photoBytes = state.photo ? dataUrlBytes(state.photo) : null;
-        saveFile(buildDocx(resumeContent(theme), theme, photoBytes), filenameBase() + '.docx');
-      }
-    });
+    const theme = mergedTheme(state.design, state.styleOverrides);
+    const photoBytes = state.photo ? dataUrlBytes(state.photo) : null;
+    saveFile(buildDocx(resumeContent(theme), theme, photoBytes), filenameBase() + '.docx');
+    showToast('Your Word (.docx) resume has been downloaded.', 3200);
   });
 
   document.getElementById('download-html').addEventListener('click', () => {
     if (!checkFilled()) return;
-    openFeedback({
-      formatLabel: 'HTML (.html) file',
-      trigger: document.getElementById('download-html'),
-      run: () => { const theme = mergedTheme(state.design, state.styleOverrides); saveFile(buildHtml(resumeContent(theme), theme), filenameBase() + '.html', 'text/html;charset=utf-8'); }
-    });
+    const theme = mergedTheme(state.design, state.styleOverrides);
+    saveFile(buildHtml(resumeContent(theme), theme), filenameBase() + '.html', 'text/html;charset=utf-8');
+    showToast('Your HTML resume has been downloaded.', 3200);
   });
 
   document.getElementById('download-txt').addEventListener('click', () => {
     if (!checkFilled()) return;
-    openFeedback({
-      formatLabel: 'text (.txt) file',
-      trigger: document.getElementById('download-txt'),
-      run: () => saveFile(buildTxt(resumeContent()), filenameBase() + '.txt')
-    });
+    saveFile(buildTxt(resumeContent()), filenameBase() + '.txt');
+    showToast('Your plain-text resume has been downloaded.', 3200);
   });
 
   document.getElementById('print-pdf').addEventListener('click', () => {
     if (!checkFilled()) return;
-    openFeedback({
-      formatLabel: 'PDF (print) file',
-      trigger: document.getElementById('print-pdf'),
-      run: () => window.print()
-    });
+    window.print();
   });
 
   /* ---------- Opening splash + scroll-reveal animations ---------- */
@@ -1919,6 +2186,14 @@ ${overrides ? '.resume-sheet{' + overrides + '}' : ''}
     },
     previewMarkup: previewMarkup,
     getResumeText: function () { return buildTxt(resumeContent(mergedTheme(state.design, state.styleOverrides))); },
+    getContent: function () { return resumeContent(mergedTheme(state.design, state.styleOverrides)); },
+    setStyleOverrides: function (overrides) {
+      state.styleOverrides = normalizeOverrides(overrides);
+      renderStyleControls();
+      renderPreview();
+      scheduleSave();
+      return state.styleOverrides;
+    },
     hasContent: function () { return !isBlank(); }
   };
 

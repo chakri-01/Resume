@@ -211,6 +211,11 @@
         '<p class="v2-fine">Match score = 70% skill coverage + 30% keyword coverage (skills detected by our knowledge base of 150+ skills and aliases; key terms are frequent meaningful words from the posting). It is a writing aid, not a hiring prediction. ' + (aiOn ? '' : 'AI enhancement is not configured on this server — the local matcher runs fully in your browser.') + '</p>' +
       '</div>';
       const results = view.querySelector('#matcher-results'), jdEl = view.querySelector('#matcher-jd');
+      /* Cross-module hand-off from Jobs / Dashboard "Tailor resume" actions. */
+      try {
+        const prefill = RH2.store.get('matcher:prefill', '');
+        if (prefill && String(prefill).trim()) { jdEl.value = String(prefill).slice(0, 6000); RH2.store.remove('matcher:prefill'); }
+      } catch (e) { /* storage unavailable */ }
       function run(showEmpty) {
         const p = RH2.resumeSource.profile(); matcherState.profile = p;
         if (!E.isUsableProfile(p)) { matcherState.result = null; results.innerHTML = RH2.empty('doc', 'Add your resume first', 'Fill in the Resume Builder, upload a file or paste your resume text on the left. Then paste the job description and check your match.', '<a href="#editor" class="btn btn-primary btn-sm">Open the Resume Builder</a>'); return; }

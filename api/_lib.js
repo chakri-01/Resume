@@ -204,17 +204,143 @@ function entitlementSecret() {
   return env('ENTITLEMENT_SECRET') || '';
 }
 
+/* ---------- Service-role database access (server-side only) ---------- */
+
+/* The service-role key bypasses Row Level Security — it is ONLY ever read from
+   server environment variables and never returned in any response. */
+function serviceConfig() {
+  const url = env('SUPABASE_URL') || env('VITE_SUPABASE_URL');
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  if (url && key) return { url: url.replace(/\/+$/, ''), key: key };
+  return null;
+}
+
+function isDbConfigured() { return Boolean(serviceConfig()); }
+
+/* Minimal PostgREST client. `path` is relative to /rest/v1/ (e.g. "job_reports?select=*").
+   Options: { method, body, prefer, headers, timeoutMs }. Throws { code:'DB_NOT_CONFIGURED' } or { code:'DB_ERROR' }. */
+async function supabaseRest(path, opts) {
+  const cfg = serviceConfig();
+  if (!cfg) throw Object.assign(new Error('Database is not configured on this server'), { code: 'DB_NOT_CONFIGURED', status: 503 });
+  const o = opts || {};
+  const headers = Object.assign({
+    'apikey': cfg.key,
+    'Authorization': 'Bearer ' + cfg.key,
+    'Accept': 'application/json'
+  }, o.headers || {});
+  if (o.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (o.prefer) headers['Prefer'] = o.prefer;
+  let r;
+  try {
+    r = await fetch(cfg.url + '/rest/v1/' + path, {
+      method: o.method || 'GET',
+      headers: headers,
+      body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
+      signal: AbortSignal.timeout(o.timeoutMs || 12000)
+    });
+  } catch (e) {
+    throw Object.assign(new Error('Database request failed: ' + ((e && e.message) || 'network error')), { code: 'DB_ERROR', status: 502 });
+  }
+  const text = await r.text();
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+  if (!r.ok) {
+    const raw = (data && (data.message || data.error_description || data.error)) || (typeof data === 'string' ? data : '') || ('Database returned HTTP ' + r.status);
+    throw Object.assign(new Error(String(raw).slice(0, 300)), { code: 'DB_ERROR', status: 502, dbStatus: r.status });
+  }
+  return data;
+}
+
+/* ---------- Auth helpers (timing-safe comparisons) ---------- */
+
+function timingSafeEqual(a, b) {
+  const crypto = require('crypto');
+  const ha = crypto.createHash('sha256').update(String(a == null ? '' : a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b == null ? '' : b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function adminToken() { return env('ADMIN_TOKEN'); }
+function adminConfigured() { return Boolean(adminToken()); }
+
+function bearerToken(req) {
+  const h = (req && req.headers && req.headers['authorization']) || '';
+  const m = /^Bearer\s+(.+)$/i.exec(String(h).trim());
+  return m ? m[1].trim() : '';
+}
+
+/* Admin auth: `x-admin-token: <token>` or `Authorization: Bearer <token>`. */
+function checkAdmin(req) {
+  const expected = adminToken();
+  if (!expected) return false;
+  const h = (req && req.headers) || {};
+  const given = String(h['x-admin-token'] || '').trim() || bearerToken(req);
+  if (!given) return false;
+  return timingSafeEqual(given, expected);
+}
+
+function cronSecret() { return env('CRON_SECRET'); }
+function cronConfigured() { return cronSecret().length >= 8; }
+
+/* Cron auth (Vercel Cron sends `Authorization: Bearer $CRON_SECRET`).
+   Also accepts `x-cron-secret` or `?secret=` for manual/external schedulers. */
+function checkCron(req, query) {
+  const expected = cronSecret();
+  if (!cronConfigured()) return false;
+  const h = (req && req.headers) || {};
+  const given = bearerToken(req) || String(h['x-cron-secret'] || '').trim() || String((query && query.secret) || '').trim();
+  if (!given) return false;
+  return timingSafeEqual(given, expected);
+}
+
+/* ---------- Simple in-memory rate limiting (per warm serverless instance) ---------- */
+
+const rateBuckets = new Map();
+function rateLimit(key, limit, windowMs) {
+  const now = Date.now();
+  const win = Math.max(1000, windowMs || 60000);
+  if (rateBuckets.size > 4000) {
+    rateBuckets.forEach((v, k) => { if (v.reset <= now) rateBuckets.delete(k); });
+    if (rateBuckets.size > 4000) rateBuckets.clear();
+  }
+  let b = rateBuckets.get(key);
+  if (!b || b.reset <= now) { b = { count: 0, reset: now + win }; rateBuckets.set(key, b); }
+  b.count += 1;
+  if (b.count > limit) {
+    return { ok: false, remaining: 0, retryAfter: Math.max(1, Math.ceil((b.reset - now) / 1000)) };
+  }
+  return { ok: true, remaining: Math.max(0, limit - b.count), retryAfter: 0 };
+}
+
+function clientIp(req) {
+  const h = (req && req.headers) || {};
+  const xf = String(h['x-forwarded-for'] || '').split(',')[0].trim();
+  const real = String(h['x-real-ip'] || '').trim();
+  const sock = (req && req.socket && req.socket.remoteAddress) || '';
+  return String(xf || real || sock || 'unknown').slice(0, 80);
+}
+
+/* ---------- Public health (never includes secrets) ---------- */
+
 function publicHealth() {
   const ai = aiConfig();
   const sb = supabaseConfig();
   const stripe = stripeConfig();
+  const sources = require('./_sources');
   return {
     ok: true,
-    version: '2.0.0',
+    version: '3.0.0',
     ai: { configured: Boolean(ai), provider: ai ? ai.provider : null, model: ai ? ai.model : null },
     supabase: sb ? { configured: true, url: sb.url, anonKey: sb.anon } : { configured: false },
     payments: { configured: Boolean(stripe), provider: stripe ? 'stripe' : null, currency: stripe ? stripe.currency : null, priceCents: stripe ? stripe.priceCents : null },
-    jobs: { sources: ['Remotive', 'Arbeitnow', 'Jobicy'] },
+    admin: { configured: adminConfigured() },
+    cron: { configured: cronConfigured(), schedule: '30 2 * * *' },
+    reporting: { configured: isDbConfigured() },
+    jobs: {
+      sources: ['Remotive', 'Arbeitnow', 'Jobicy'],
+      officialPortals: sources.OFFICIAL_SOURCES.length,
+      verification: ['VERIFIED', 'PENDING', 'REJECTED']
+    },
     timestamp: new Date().toISOString()
   };
 }
@@ -222,5 +348,9 @@ function publicHealth() {
 module.exports = {
   env, json, fail, readFail, readJson, getQuery, originOf,
   aiConfig, isAiConfigured, aiComplete,
-  supabaseConfig, stripeConfig, entitlementSecret, publicHealth
+  supabaseConfig, stripeConfig, entitlementSecret, publicHealth,
+  serviceConfig, isDbConfigured, supabaseRest,
+  timingSafeEqual, adminToken, adminConfigured, checkAdmin,
+  cronSecret, cronConfigured, checkCron,
+  rateLimit, clientIp
 };

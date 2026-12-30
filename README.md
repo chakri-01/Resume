@@ -1,8 +1,10 @@
-# ResumeHealth V2 — Build. Analyze. Improve. Get Hired.
+# ResumeHealth — Your Career Starts Here. Build Your Resume. Discover Opportunities. Get Career Ready.
 
 **Created & owned by B.chakraphanidhar** — [chakraphanidharbellani@gmail.com](mailto:chakraphanidharbellani@gmail.com) · Live at [resumehealth.vercel.app](https://resumehealth.vercel.app/) · Code at [github.com/chakri-01/Resume](https://github.com/chakri-01/Resume).
 
-ResumeHealth is a free, privacy-first AI career platform built on a zero-build static frontend with optional serverless helpers. Everything that worked in V1 (20 resume designs, live editor, photo upload, auto-save, Word/PDF/HTML/TXT exports, feedback gate, About panel, splash) is still here — now joined by ten new tools and a modern green + navy design with light and dark modes.
+ResumeHealth is a free, privacy-first AI career platform built on a zero-build static frontend with optional serverless helpers. Everything that worked in V1 (20 resume designs, live editor, photo upload, auto-save, Word/PDF/HTML/TXT exports, About panel, splash) is preserved. **V3 adds:** an AI Resume Writer + Improver (`#/writer`), a separate Verified Internships portal (`#/internships`), a secure Admin Dashboard (`#/admin`), resume↔job matching inside the Career Dashboard, a six-stage Application Tracker (Saved → Applied → Assessment → Interview → Offer → Rejected) with dates/deadlines/notes, builder languages + up to 8 custom sections + drag/button section reordering + font/accent/alignment controls, **free downloads with no feedback or registration gate**, genuine-only testimonials, and a server-side verification + reporting + scheduled-sync engine.
+
+> **Honesty model:** live vacancies come only from authorised public feeds (Remotive, Arbeitnow, Jobicy). Government and company portals without an authorised live API are shown as **official portal links only — never as invented vacancies**. Verification is an automated best-effort signal, not a fraud guarantee.
 
 ## The ten new tools
 
@@ -21,7 +23,7 @@ ResumeHealth is a free, privacy-first AI career platform built on a zero-build s
 
 ## Main navigation
 
-Home (`#top`) · Resume Builder (`#editor`) · AI Tools ▾ (Analyzer, ATS Checker, Job Matcher, Cover Letter, Interview Prep, Portfolio Generator, Skill Gap Analyzer) · Templates (`#/templates`) · Jobs & Internships (`#/jobs`) · My Dashboard (`#/dashboard`) · About · theme toggle · Open editor. On mobile the same twelve destinations live in a slide-in drawer.
+Home (`#top`) · Resume Builder (`#editor`) · AI Tools ▾ (**AI Resume Writer**, Analyzer, ATS Checker, Job Matcher, Cover Letter, Interview Prep, Portfolio Generator, Skill Gap Analyzer) · Templates (`#/templates`) · Jobs (`#/jobs`) · Internships (`#/internships`) · My Dashboard (`#/dashboard`). The Admin link (`#/admin`) lives in the footer and opens a token-gated console. On mobile the same destinations live in a grouped slide-in drawer (Build / Analyze & improve / Get hired).
 
 ## Design
 
@@ -111,6 +113,8 @@ Copy `.env.example` to `.env` for local development and add the same keys in **V
 | `PREMIUM_CURRENCY` | Three-letter currency code (default `usd`) |
 | `PREMIUM_PRODUCT_NAME` | Product name shown on Stripe Checkout |
 | `PUBLIC_SITE_URL` | Base URL used in portfolio share links and Stripe return URLs (default `https://resumehealth.vercel.app`) |
+| `ADMIN_TOKEN` | Long random secret for the Admin Dashboard (`x-admin-token` / Bearer). Without it `/api/admin` returns `503 ADMIN_NOT_CONFIGURED`. |
+| `CRON_SECRET` | Secret (≥8 chars) authorising `POST /api/sync` via `x-cron-secret` / Bearer. Vercel cron sends it automatically from `vercel.json`. |
 | `PORT` | Local dev server port (default `5500`) |
 
 ## Database setup (Supabase)
@@ -118,8 +122,9 @@ Copy `.env.example` to `.env` for local development and add the same keys in **V
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor**, paste the whole of `supabase/schema.sql`, and run it. It creates:
    - `profiles` (auto-created on sign-up via trigger) — owner-only RLS;
-   - `workspace_items` (resumes, cover letters, saved jobs, applications, interview progress, skill progress, profile) — owner-only RLS;
+   - `workspace_items` (resumes, cover letters, saved jobs, saved internships, applications, interview progress, skill progress, profile) — owner-only RLS;
    - `portfolios` (public read by slug, owner-only update/delete);
+   - V3 opportunity/safety tables: `job_sources`, `job_listings`, `internship_listings`, `verification_logs`, `job_reports`, `source_sync_logs`, `admin_reviews` (service-role only; RLS enabled with no public policies);
    - indexes and an `updated_at` trigger.
 3. In **Project Settings → API**, copy the Project URL and `anon` public key into `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
 4. In **Authentication → URL Configuration**, add your site URL and `https://<your-domain>/**` to the redirect allow-list (and `http://localhost:5500/**` for local dev).
@@ -147,9 +152,22 @@ Pick one provider and set its key (and optionally the provider/model):
 
 The browser only calls `/api/ai` with a `messages` array (`[{ role: "system" | "user" | "assistant", content: "..." }]`, max 8 messages / 24,000 characters, at least one `user` message). The function validates the request, picks the provider, calls it server-side and returns `{ ok, text, provider, model }`. Errors come back as `AI_PROVIDER_ERROR` (502); a missing key returns `503 AI_NOT_CONFIGURED` and the UI hides/disables the AI buttons accordingly. Without any key every tool still works on the local deterministic engine.
 
-## Jobs portal
+## Verified Jobs & Internships portal
 
-`GET /api/jobs` merges live listings from **Remotive**, **Arbeitnow** and **Jobicy**, normalises them, caches results briefly in memory and keeps a stale cache as a fallback. If every source fails it returns `502 JOBS_UNAVAILABLE` and the UI shows an honest error with a retry button — no invented or sample jobs are ever displayed. Apply buttons always point to the original listing URL.
+- `GET /api/jobs?type=jobs|internships&q=&sort=newest|oldest|company&limit=1..300&offset=` merges live listings from **Remotive**, **Arbeitnow** and **Jobicy**, normalises them, runs the verification engine (`api/_verify.js`), drops REJECTED fraud-flagged and expired rows, dedupes, caches results for 10 minutes and keeps a stale cache as fallback. If every source fails it returns `502 JOBS_UNAVAILABLE` and the UI shows an honest error with retry — no invented or sample jobs are ever displayed.
+- Every item carries `verification: { status: VERIFIED|PENDING|REJECTED, checks[], reasons[], checkedAt, disclaimer }`, source, last-checked time, work mode, experience, salary/stipend and deadline. Internships expose `stipend`/`duration`; **unpaid roles are never labelled paid**.
+- The 14 official sources in `api/_sources.js` (NCS, AICTE, Google, Microsoft, Amazon, TCS, Infosys, Wipro, Accenture, IBM, Cisco, Oracle, Adobe, Deloitte) are returned as `portals.jobs` / `portals.internships` — **official links only**, because none offers an authorised public vacancy API. Bot-blocked portals (e.g. TCS/Infosys 403) are reported as unreachable by the sync rather than scraped or faked.
+- `POST /api/reports` stores user reports (`payment_request|fake_listing|misleading|expired|incorrect_details|other`, details ≤1200 chars, rate-limited 6 / 10 min / IP). Without a database it returns `503 DB_NOT_CONFIGURED` and the UI saves locally + offers a mailto fallback.
+- `POST /api/sync` (cron secret) refreshes feeds, checks portal reachability and apply links, expires past-deadline rows, dedupes and writes `source_sync_logs` / `verification_logs` when the database is configured. `vercel.json` schedules it daily at 02:30 UTC.
+- `GET/POST /api/admin` (admin token) powers the Admin Dashboard: `overview|sources|listings|reports|logs|sync-logs|reviews|duplicates|expired` and actions `add-source|update-source|add-listing|review|review-report|expire|run-sync`. All writes are audited in `admin_reviews`; nothing is hard-deleted.
+
+### Verification rules
+
+Required checks: employer identity, original apply URL, safe URL (HTTPS, no credentials/private hosts/shorteners), approved source domain. Fraud rules flag fee/deposit requests, guaranteed placement promises, implausible salaries, recruiter identity problems and requests for financial data. Verification is deliberately described in the UI as best-effort, never fraud-proof.
+
+## AI Resume Writer (`#/writer`)
+
+`v2/writer.js` ships a transparent local engine (`window.RH2.writerLib`: `generate`, `suggestSkills`, `improveSentence`, `findWeakSentences`, `applyAccepted`) that produces summaries, objectives, experience/project bullets, about sections and skill lists **only from facts the user enters**, with explicit `[add a real metric…]` placeholders instead of invented numbers. The Improver flags weak openers, passive voice, first person, vague words, missing metrics and over-long sentences, with up to three rewrites and Accept/Reject. When `/api/health` reports an AI provider, the same form can optionally call `/api/ai` with keys kept server-side; failures fall back to the local engine.
 
 ## Local development
 
@@ -173,11 +191,18 @@ On Windows PowerShell where `npm` may be blocked by the execution policy, run `n
 
 Useful quick checks:
 
-- `GET /api/health` — configuration summary.
-- `GET /api/jobs?q=developer&remote=true` — live listings.
+- `GET /api/health` — configuration summary (ai, supabase, payments, admin, cron, reporting, jobs).
+- `GET /api/jobs?type=jobs|internships&q=developer&sort=newest` — verified live listings + official portals.
+- `POST /api/reports` — report a listing (rate-limited; 503 without a database).
+- `POST /api/sync` with `x-cron-secret` — scheduled feed/portal refresh.
+- `GET/POST /api/admin?resource=…` with `x-admin-token` — secure admin console API.
 - `POST /api/ai` with `{ "messages": [{ "role": "user", "content": "..." }] }` — AI proxy (503 `AI_NOT_CONFIGURED` until a key is set).
 - `GET /api/portfolio?s=<slug>` / `POST /api/portfolio` with `{ "data": { ... } }` — public portfolios (503 `DB_NOT_CONFIGURED` until Supabase is set).
 - `POST /api/checkout` / `GET /api/entitlement` — premium unlocks (503 until Stripe + secret are set).
+
+### Frontend QA scripts (CDP, headless Chrome on port 9333)
+
+The zero-dependency QA suite used during development lives outside the repo and drives Chrome over CDP: `qa.mjs` (V1 builder/downloads/print/overflow), `v2-qa-b.mjs` (portfolio, skills, verified jobs, templates, dashboard), `v2-qa-c.mjs` (theme, nav, drawer, overflow, footer/legal, splash, router), plus `v3-smoke.mjs`, `v3-dash-smoke.mjs`, `v3-builder-qa.mjs` and `v3-admin-smoke.mjs` for the V3 surfaces. API behaviour is covered by `scripts/smoke-api.js` (64 checks unconfigured, 73 with admin/cron secrets).
 
 ## Deploying to Vercel
 
@@ -185,7 +210,8 @@ Useful quick checks:
 2. In Vercel, **Add New → Project → Import** the repo. Framework preset: **Other**. Build command: none. Output directory: leave empty / `.`. `vercel.json` adds security headers and asset caching.
 3. `index.html`, `privacy.html`, `terms.html`, `portfolio.html` and `assets/` are served statically; every file in `api/` becomes a serverless function automatically (`/api/health`, `/api/ai`, `/api/jobs`, `/api/portfolio`, `/api/checkout`, `/api/entitlement`). Node runtime, zero npm dependencies.
 4. Add any optional environment variables under **Settings → Environment Variables** (Production and Preview), then redeploy.
-5. Verify after deploy: `https://<domain>/api/health` returns `ok: true` and correctly reports configured integrations; `https://<domain>/#/jobs` loads live listings; `https://<domain>/privacy.html` and `/terms.html` load.
+5. Set `ADMIN_TOKEN` and `CRON_SECRET` in Vercel env vars to enable the Admin Dashboard (`/#/admin`) and the daily cron sync. Add Supabase keys to enable cloud dashboard + report/audit persistence.
+6. Verify after deploy: `https://<domain>/api/health` returns `ok: true` and correctly reports configured integrations; `https://<domain>/#/jobs` and `/#/internships` load verified listings + official portal cards; `/#/writer` and `/#/dashboard` render; `https://<domain>/privacy.html` and `/terms.html` load. The cron run appears in Vercel → Cron Jobs (`/api/sync`, daily 02:30 UTC).
 
 Any static host can serve the frontend, but the serverless API routes (AI proxy, jobs, portfolio publishing, payments) require a Node host such as Vercel.
 
@@ -195,7 +221,7 @@ Any static host can serve the frontend, but the serverless API routes (AI proxy,
 - **Fresher weighting** — Fresher mode leads with Internships, Hackathons & Achievements and Projects, visible in the live preview and the Resume health score.
 - **Editor** — live preview, health meter, photo upload with square crop, mode switch, examples (Aarav Mehta / Alex Morgan), auto-save under `resumehealth-v1` (with migration from older keys).
 - **Exports** — Word (.docx), Print / Save as PDF, HTML, TXT. Design overrides from the marketplace are carried into the live preview, HTML and DOCX.
-- **Feedback gate** — the builder asks for a star rating and a short note before every download; the note is saved in `resumehealth-feedback-v1` and delivered through FormSubmit (one-time activation email required). V2 tools export without this gate.
+- **Free downloads, optional feedback** — DOCX/HTML/TXT downloads and Print/PDF start immediately with no registration and no feedback prompt. Feedback is optional via the footer/About buttons; entries are saved in `resumehealth-feedback-v1`, delivered through FormSubmit when possible, and genuine entries power the home-page testimonials (with an honest empty state).
 - **About the owner** — About panel in header, drawer and footer with a direct email link.
 - **Blank templates** — `assets/templates/*.docx` and `assets/Unlimited-Resume-Template.*` remain linked from the V1 Templates section (distinct from `#/templates`, the marketplace).
 

@@ -135,5 +135,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log('ResumeHealth V2 dev server → http://localhost:' + PORT);
-  console.log('API routes: /api/' + ['health', 'ai', 'jobs', 'portfolio', 'checkout', 'entitlement'].join(', /api/'));
+  console.log('API routes: /api/' + ['health', 'ai', 'jobs', 'reports', 'sync', 'admin', 'portfolio', 'checkout', 'entitlement'].join(', /api/'));
 });

@@ -1,0 +1,109 @@
+/* ResumeHealth V3 — AI Resume Writer + Improver styles (v2/writer.js). */
+
+.wr-page { min-width: 0; }
+.wr-page .v2-page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.wr-page h1 { text-wrap: balance; }
+
+.wr-engine { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wr-engine span {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; border: 1px solid var(--v2-line); background: var(--v2-surface); color: var(--v2-muted);
+}
+.wr-engine .v2-ico { width: 13px; height: 13px; }
+.wr-engine-local { color: var(--v2-good) !important; border-color: var(--v2-good-line) !important; background: var(--v2-good-bg) !important; }
+.wr-engine-ai { color: var(--v2-info) !important; border-color: var(--v2-info-line) !important; background: var(--v2-info-bg) !important; }
+.wr-engine-off { max-width: 280px; }
+
+/* Tabs */
+.wr-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--v2-surface-2); border: 1px solid var(--v2-line); border-radius: 13px; margin-bottom: 18px; }
+.wr-tab {
+  padding: 9px 18px; border: 0; border-radius: 9px; background: transparent; color: var(--v2-muted);
+  font: inherit; font-size: 0.88rem; font-weight: 650; cursor: pointer; transition: background .16s ease, color .16s ease;
+}
+.wr-tab:hover { color: var(--v2-ink); }
+.wr-tab.is-on { background: var(--v2-surface); color: var(--v2-green-dark); box-shadow: 0 1px 2px rgba(11,31,42,.14), 0 0 0 1px var(--v2-line); }
+html[data-theme="dark"] .wr-tab.is-on { color: var(--v2-green); }
+.wr-tab:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 2px; }
+
+/* Layout */
+.wr-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 16px; align-items: start; }
+.wr-output-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.wr-skills-card { grid-column: 1 / -1; }
+.wr-form-card h2, .wr-output-card h2, .wr-skills-card h3, .wr-improve-grid h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--v2-ink); }
+.wr-output-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.wr-output-head h2 { margin: 0; }
+
+.wr-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; padding: 10px 12px; border-radius: 11px; background: var(--v2-surface-2); border: 1px solid var(--v2-line); }
+.wr-ctx-ok { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.82rem; color: var(--v2-good); font-weight: 600; }
+.wr-ctx-ok .v2-ico { width: 15px; height: 15px; }
+.wr-ctx-empty { margin: 0; font-size: 0.82rem; color: var(--v2-muted); }
+.wr-context .v2-fine { margin: 0; }
+
+.wr-generate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.wr-ai-toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 600; color: var(--v2-text); cursor: pointer; }
+.wr-ai-toggle input { accent-color: var(--v2-green); width: 16px; height: 16px; }
+
+.wr-output { min-height: 220px; }
+.wr-placeholder { text-align: center; padding: 34px 18px; color: var(--v2-muted); border: 1px dashed var(--v2-line-strong); border-radius: 14px; }
+.wr-placeholder .v2-ico { width: 30px; height: 30px; color: var(--v2-faint); margin-bottom: 8px; }
+.wr-placeholder h3 { margin: 0 0 6px; color: var(--v2-ink); font-size: 1rem; }
+.wr-placeholder p { margin: 0 auto; max-width: 420px; font-size: 0.85rem; line-height: 1.6; }
+
+.wr-result-note { display: flex; gap: 7px; align-items: flex-start; font-size: 0.76rem; line-height: 1.55; color: var(--v2-muted); background: var(--v2-surface-2); border: 1px solid var(--v2-line); border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; }
+.wr-result-note .v2-ico { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--v2-green); }
+.wr-variant { border: 1px solid var(--v2-line); border-radius: 13px; padding: 14px; margin-bottom: 12px; background: var(--v2-surface); }
+.wr-variant-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.wr-variant-head h3 { margin: 0; font-size: 0.9rem; color: var(--v2-ink); }
+.wr-variant-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.wr-variant-text { margin: 0; font-size: 0.88rem; line-height: 1.7; color: var(--v2-text); white-space: normal; overflow-wrap: anywhere; }
+
+.wr-skill-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wr-skill-add {
+  font: inherit; font-size: 0.8rem; font-weight: 650; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  color: var(--v2-green-dark); background: var(--v2-green-soft); border: 1px dashed var(--v2-green-line);
+  transition: background .15s ease, border-style .15s ease, transform .1s ease;
+}
+html[data-theme="dark"] .wr-skill-add { color: var(--v2-green); }
+.wr-skill-add:hover { border-style: solid; transform: translateY(-1px); }
+
+/* Improve tab */
+.wr-improve-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.wr-issues-card { grid-column: 1 / -1; }
+.wr-issues { display: flex; flex-direction: column; gap: 12px; }
+.wr-issue { border: 1px solid var(--v2-line); border-left: 3px solid var(--v2-bad); border-radius: 12px; padding: 14px; background: var(--v2-surface); }
+.wr-issue.is-accepted { border-left-color: var(--v2-good); background: linear-gradient(0deg, var(--v2-good-bg), var(--v2-good-bg)), var(--v2-surface); }
+.wr-issue.is-rejected { border-left-color: var(--v2-line-strong); opacity: .72; }
+.wr-issue-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.wr-issue-num { font-size: 0.74rem; font-weight: 800; color: var(--v2-faint); }
+.wr-issue-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.wr-issue-original { margin: 0 0 6px; font-size: 0.9rem; line-height: 1.6; color: var(--v2-ink); font-style: italic; overflow-wrap: anywhere; }
+.wr-issue-why { margin: 0 0 10px; font-size: 0.8rem; line-height: 1.55; color: var(--v2-muted); }
+.wr-suggestions { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+.wr-suggestion { display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--v2-line); border-radius: 10px; cursor: pointer; font-size: 0.84rem; line-height: 1.55; color: var(--v2-text); background: var(--v2-surface-2); }
+.wr-suggestion:hover { border-color: var(--v2-green-line); }
+.wr-suggestion input { margin-top: 3px; accent-color: var(--v2-green); flex: none; }
+.wr-issue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wr-decision { font-size: 0.76rem; font-weight: 700; }
+.wr-decision.is-ok { color: var(--v2-good); }
+.wr-decision.is-no { color: var(--v2-muted); }
+.wr-honesty { margin-top: 18px; }
+
+.wr-page textarea { width: 100%; max-width: 100%; resize: vertical; }
+.wr-page .v2-card { min-width: 0; }
+.wr-page .v2-field input, .wr-page .v2-field select { max-width: 100%; }
+.wr-generate-row .btn { white-space: normal; line-height: 1.3; }
+.wr-generate-row .btn .v2-ico { flex: none; }
+
+/* Responsive */
+@media (max-width: 1020px) {
+  .wr-grid { grid-template-columns: 1fr; }
+  .wr-improve-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .wr-tabs { display: flex; width: 100%; }
+  .wr-tab { flex: 1 1 auto; padding: 9px 10px; font-size: 0.82rem; }
+  .wr-variant-head { flex-direction: column; align-items: stretch; }
+  .wr-variant-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .wr-generate-row .btn { flex: 1 1 auto; justify-content: center; }
+  .wr-engine-off { max-width: none; }
+}

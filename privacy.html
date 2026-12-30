@@ -50,11 +50,11 @@
     <div class="wrap">
       <p class="eyebrow">Legal</p>
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: 29 December 2026 &middot; Owner: B.chakraphanidhar &middot; <a href="mailto:chakraphanidharbellani@gmail.com">chakraphanidharbellani@gmail.com</a></p>
+      <p class="updated">Last updated: 30 December 2026 &middot; Owner: B.chakraphanidhar &middot; <a href="mailto:chakraphanidharbellani@gmail.com">chakraphanidharbellani@gmail.com</a></p>
 
       <div class="card">
         <h2>1. The short version</h2>
-        <p>ResumeHealth is a browser-first resume and career toolkit. The Resume Builder, AI Resume Analyzer, ATS Checker, Job Matcher, Cover Letter Generator, Interview Preparation, Portfolio Generator and Skill Gap Analyzer work in your browser. Files you upload for analysis are parsed on your device and are not sent to our servers unless you explicitly press an AI enhancement button.</p>
+        <p>ResumeHealth is a browser-first resume and career platform. The Resume Builder, AI Resume Writer, AI Resume Analyzer, ATS Checker, Job Matcher, Cover Letter Generator, Interview Preparation, Portfolio Generator and Skill Gap Analyzer work in your browser, and the Jobs and Internships portals link to verified public listings and official employer portals. Files you upload for analysis are parsed on your device and are not sent to our servers unless you explicitly press an AI enhancement button.</p>
         <p>We do not sell your data, we do not run third-party advertising trackers, and we do not require an account for the free tools.</p>
       </div>
 
@@ -62,8 +62,8 @@
         <h2>2. Information stored in your browser</h2>
         <ul>
           <li><strong>Resume Builder content</strong> is saved in <code>localStorage</code> under the key <code>resumehealth-v1</code> so your draft survives a refresh.</li>
-          <li><strong>Tool state</strong> such as the last resume source, template unlocks, saved cover letters, interview practice history, skill progress, job bookmarks and your dashboard data is stored locally on your device.</li>
-          <li><strong>Theme preference</strong> (<code>rh-theme</code>) and feedback drafts waiting to be delivered are also stored locally.</li>
+          <li><strong>Tool state</strong> such as the last resume source, template unlocks, saved cover letters, interview practice history, skill progress, saved jobs and internships, applications and your dashboard data is stored locally on your device.</li>
+          <li><strong>Feedback entries</strong> are kept under <code>resumehealth-feedback-v1</code>; the optional admin token lives only in session storage. <strong>Theme preference</strong> (<code>rh-theme</code>) and feedback drafts waiting to be delivered are also stored locally.</li>
         </ul>
         <p>You can clear all of it at any time from your browser settings (site data) or by using the reset controls inside the tools.</p>
       </div>
@@ -84,14 +84,17 @@
         <h2>5. Accounts and dashboard</h2>
         <p>My Dashboard works in two modes:</p>
         <ul>
-          <li><strong>Local mode (default):</strong> your profile, saved resumes, versions, cover letters, saved jobs, applications, interview and skill progress are kept in this browser only. Anyone with access to this browser profile could read them.</li>
+          <li><strong>Local mode (default):</strong> your profile, saved resumes, versions, cover letters, saved jobs, saved internships, applications (including status, notes, applied date and deadline), interview and skill progress are kept in this browser only. Anyone with access to this browser profile could read them.</li>
           <li><strong>Cloud mode (only if the operator configures Supabase):</strong> when you register or sign in, your email and the data you save in the dashboard are stored in the operator's Supabase project and protected by row-level security so only your account can read or write your rows.</li>
+          <li><strong>Recommended opportunities:</strong> the match between your resume and verified listings is computed in your browser from skills and title words already in your resume. Your resume is not uploaded for matching. If you choose “Tailor my resume”, the role description is placed into the Job Matcher on your device.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h2>6. Job &amp; internship listings</h2>
-        <p>The Jobs &amp; Internships portal fetches live listings from public third-party job feeds (such as Remotive, Arbeitnow and Jobicy) through our server. Your search filters are processed on the server for that request. Applying opens the original source site, which has its own privacy policy. We do not host or accept applications ourselves.</p>
+        <h2>6. Verified jobs, internships and reports</h2>
+        <p>The Jobs and Internships portals fetch live listings from public third-party job feeds (currently Remotive, Arbeitnow and Jobicy) through our server, and screen each one with an automated verification engine (official source, employer identity, original apply URL, domain safety, deadline, duplicates and common fraud signals such as fee requests or guaranteed placement promises). Each card shows a <strong>Verified</strong>, <strong>Pending</strong> or <strong>Rejected</strong> status, the source and a last-checked time. Rejected and expired listings are removed from active results. Verification is a best-effort signal, not a guarantee that a listing is safe or genuine.</p>
+        <p>Government and company career sites that do not provide an authorised live feed are shown as <strong>official portal links only</strong> &mdash; ResumeHealth never invents vacancies. Your search filters are processed on the server for that request. Applying always opens the original employer or government website, which has its own privacy policy; we do not host or accept applications ourselves.</p>
+        <p>If you report a listing, the report reason, details, optional email, listing title/company/URL and source are stored (when the database is configured) so an administrator can review it. Rate limits apply. We never fetch a URL you submit in a report from our server; the reported link is only stored and linked for human review. If the database is not configured, the report is saved in this browser and an email fallback is offered.</p>
       </div>
 
       <div class="card">
@@ -106,12 +109,13 @@
 
       <div class="card">
         <h2>9. Feedback</h2>
-        <p>The optional feedback form in the About dialog stores your note in this browser until it can be delivered. The builder's download feedback step opens your email client with the message addressed to the owner; nothing is sent automatically without that action.</p>
+        <p>Feedback is entirely optional and <strong>never blocks a download</strong>. The feedback form (in the footer and About panel) stores your rating, note and optional name in this browser first (<code>resumehealth-feedback-v1</code>) and then sends it to the owner's inbox through the form service. Entries that cannot be sent remain in this browser and are retried later. The home page shows only genuine feedback entries from this browser &mdash; never imported or invented testimonials.</p>
       </div>
 
       <div class="card">
-        <h2>10. Hosting and security</h2>
-        <p>The site is served as static files with serverless API routes (for example on Vercel). The hosting provider may keep standard server logs (IP address, user agent, requested URL, timestamp) for security and reliability. Secrets such as API keys are kept in server-side environment variables and are never sent to the browser.</p>
+        <h2>10. Hosting, administration and security</h2>
+        <p>The site is served as static files with serverless API routes (for example on Vercel). The hosting provider may keep standard server logs (IP address, user agent, requested URL, timestamp) for security and reliability. Secrets such as AI keys, database service-role keys, the admin token and the cron secret are kept in server-side environment variables and are never sent to the browser.</p>
+        <p>The Admin Dashboard requires a separate administrator token (kept only in the browser tab's session storage). Administrative actions &mdash; adding sources, importing official listings, approving or rejecting listings, resolving reports, expiring listings and running sync &mdash; are recorded in an audit log. There is no public admin access, and failed token attempts are rate-limited. The daily sync is protected by the cron secret.</p>
       </div>
 
       <div class="card">

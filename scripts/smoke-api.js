@@ -7,7 +7,35 @@
    missing AI / DB / payment providers must return honest 503 setup errors,
    never a crash or a fake success. */
 
+const fs = require('fs');
+const path = require('path');
+
 const BASE = (process.argv[2] || process.env.SMOKE_BASE || 'http://127.0.0.1:5500').replace(/\/+$/, '');
+
+/* Read local .env values (if any) purely to assert that none of them leak into API responses. */
+function localEnv() {
+  const out = {};
+  try {
+    const p = path.resolve(__dirname, '..', '.env');
+    if (!fs.existsSync(p)) return out;
+    fs.readFileSync(p, 'utf8').split(/\r?\n/).forEach(line => {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) return;
+      const i = t.indexOf('=');
+      if (i > 0) out[t.slice(0, i).trim()] = t.slice(i + 1).trim().replace(/^["']|["']$/g, '');
+    });
+  } catch (e) { /* ignore */ }
+  return out;
+}
+const ENV = localEnv();
+function envVal(k) { return String(process.env[k] || ENV[k] || ''); }
+const SECRET_KEYS = ['OPENAI_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'STRIPE_SECRET_KEY', 'ENTITLEMENT_SECRET', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_TOKEN', 'CRON_SECRET'];
+function leaksSecret(text) {
+  const reasons = [];
+  SECRET_KEYS.forEach(k => { const v = envVal(k); if (v && v.length >= 8 && text.indexOf(v) >= 0) reasons.push('value of ' + k); });
+  if (/service_role|sk_live_[A-Za-z0-9]|sk_test_[A-Za-z0-9]|gsk_[A-Za-z0-9]|sk-or-v1|AIza[0-9A-Za-z_-]{10}/.test(text)) reasons.push('secret-like pattern');
+  return reasons;
+}
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -17,8 +45,8 @@ function check(name, cond, detail) {
   else { fail++; failures.push(name + (detail ? ' -> ' + detail : '')); console.log('  FAIL  ' + name + (detail ? ' -> ' + detail : '')); }
 }
 
-async function call(method, path, body, rawBody) {
-  const headers = {};
+async function call(method, path, body, rawBody, extraHeaders) {
+  const headers = Object.assign({}, extraHeaders || {});
   const init = { method, headers };
   if (body !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
   if (rawBody !== undefined) { headers['Content-Type'] = 'application/json'; init.body = rawBody; }
@@ -45,8 +73,13 @@ async function call(method, path, body, rawBody) {
   check('health.supabase.configured is boolean', h.supabase && typeof h.supabase.configured === 'boolean');
   check('health.payments.configured is boolean', h.payments && typeof h.payments.configured === 'boolean');
   check('health.jobs.sources is an array', h.jobs && Array.isArray(h.jobs.sources) && h.jobs.sources.length > 0);
+  check('health.jobs.officialPortals is 14', h.jobs && h.jobs.officialPortals === 14, String(h.jobs && h.jobs.officialPortals));
+  check('health.admin.configured is boolean', h.admin && typeof h.admin.configured === 'boolean');
+  check('health.cron.configured is boolean', h.cron && typeof h.cron.configured === 'boolean');
+  check('health.reporting.configured is boolean', h.reporting && typeof h.reporting.configured === 'boolean');
+  check('health.version is 3.x', /^3\./.test(String(h.version || '')), String(h.version));
   check('health.timestamp is ISO', typeof h.timestamp === 'string' && !isNaN(Date.parse(h.timestamp)));
-  check('health leaks no secrets', !/api[_-]?key|secret|sk_live|sk_test|service_role/i.test(health.text.replace(/"(anonKey|provider|model|configured|version|sources|timestamp|url|currency|priceCents|price|name)"\s*:/g, '').replace(/"(anonKey)":"[^"]*"/g, '"anonKey":""')), 'unexpected secret-like field');
+  check('health leaks no secrets', leaksSecret(health.text).length === 0, leaksSecret(health.text).join(', '));
   const healthPost = await call('POST', '/api/health', {});
   check('health rejects POST with 405', healthPost.status === 405 && healthPost.data && healthPost.data.code === 'METHOD_NOT_ALLOWED', 'got ' + healthPost.status);
 
@@ -92,6 +125,104 @@ async function call(method, path, body, rawBody) {
   }
   const jobsPost = await call('POST', '/api/jobs', {});
   check('jobs rejects POST with 405', jobsPost.status === 405, 'got ' + jobsPost.status);
+
+  /* 3b. Verified jobs contract */
+  if (jobs.status === 200) {
+    const j = jobs.data || {};
+    check('jobs.portals.jobs lists official portals (14 or fewer)', j.portals && Array.isArray(j.portals.jobs) && j.portals.jobs.length >= 10, String(j.portals && j.portals.jobs && j.portals.jobs.length));
+    check('jobs.portals.internships includes NCS and AICTE', j.portals && Array.isArray(j.portals.internships) && j.portals.internships.some(p => p.key === 'ncs') && j.portals.internships.some(p => p.key === 'aicte'));
+    check('portal cards are marked portal:true and carry official https URLs', j.portals && j.portals.jobs.every(p => p.portal === true && /^https:\/\//.test(p.url)));
+    check('jobs response carries verificationNotice + rejectedCount', typeof j.verificationNotice === 'string' && typeof j.rejectedCount === 'number');
+    if (Array.isArray(j.jobs) && j.jobs.length) {
+      const f = j.jobs[0];
+      const v = f.verification || {};
+      check('job carries verification status/checks', ['VERIFIED', 'PENDING'].indexOf(v.status) >= 0 && Array.isArray(v.checks) && v.checks.length >= 8, v.status);
+      check('job carries normalized fields (workMode, employmentType, skills, kind)', typeof f.workMode === 'string' && typeof f.employmentType === 'string' && Array.isArray(f.skills) && f.kind === 'job', JSON.stringify({ w: f.workMode, e: f.employmentType, k: f.kind }));
+      check('no REJECTED listing is ever returned as active', j.jobs.every(x => x.verification && x.verification.status !== 'REJECTED'));
+      check('no rejected-feed field leaks internals', !('_expired' in f));
+    }
+    const paged = await call('GET', '/api/jobs?limit=2&offset=1&type=jobs');
+    check('jobs pagination returns limit/offset/hasMore', paged.status === 200 && paged.data && paged.data.limit === 2 && paged.data.offset === 1 && typeof paged.data.hasMore === 'boolean');
+  }
+  const intr = await call('GET', '/api/jobs?type=internships&limit=5');
+  if (intr.status === 200) {
+    const d = intr.data || {};
+    check('internships request returns kind internships + items array', d.kind === 'internships' && Array.isArray(d.items) && Array.isArray(d.jobs) && Array.isArray(d.internships));
+    check('internships are all kind internship', d.items.every(x => x.kind === 'internship' && typeof x.stipend === 'string'));
+    check('internships portals include AICTE', d.portals && d.portals.internships.some(p => p.key === 'aicte'));
+  } else {
+    check('internships returns 200 or honest 502', intr.status === 502 && intr.data && intr.data.code === 'JOBS_UNAVAILABLE', 'got ' + intr.status);
+  }
+
+  /* 3c. Reports */
+  console.log('\n[/api/reports]');
+  const repGet = await call('GET', '/api/reports');
+  check('reports rejects GET with 405', repGet.status === 405, 'got ' + repGet.status);
+  const repBad = await call('POST', '/api/reports', { listingId: 'x', reason: 'nope' });
+  check('reports rejects invalid reason with 400', repBad.status === 400 && repBad.data && repBad.data.code === 'BAD_REQUEST', 'got ' + repBad.status);
+  const repEmpty = await call('POST', '/api/reports', {});
+  check('reports rejects empty body with 400', repEmpty.status === 400, 'got ' + repEmpty.status);
+  const repOther = await call('POST', '/api/reports', { listingId: 'x', reason: 'other', details: '' });
+  check('reports requires details for "other"', repOther.status === 400, 'got ' + repOther.status);
+  const repBadUrl = await call('POST', '/api/reports', { listingId: 'x', reason: 'fake_listing', url: 'javascript:alert(1)' });
+  check('reports rejects non-http listing URL', repBadUrl.status === 400, 'got ' + repBadUrl.status);
+  const repOk = await call('POST', '/api/reports', { listingId: 'smoke-test-listing', title: 'Smoke Test Role', company: 'Smoke Co', reason: 'fake_listing', details: 'Automated smoke test report.' });
+  if (h.supabase && h.supabase.configured && ENV.SUPABASE_SERVICE_ROLE_KEY) {
+    check('reports stores report (200) when service DB configured', repOk.status === 200 && repOk.data && repOk.data.ok === true && repOk.data.recorded === true, 'got ' + repOk.status + ' ' + (repOk.data && repOk.data.code));
+  } else {
+    check('reports returns 503 DB_NOT_CONFIGURED without service DB', repOk.status === 503 && repOk.data && repOk.data.code === 'DB_NOT_CONFIGURED', 'got ' + repOk.status + ' ' + (repOk.data && repOk.data.code));
+  }
+  const repBig = await call('POST', '/api/reports', { listingId: 'x', reason: 'other', details: 'x'.repeat(40000) });
+  check('reports rejects oversized body with 413', repBig.status === 413 && repBig.data && repBig.data.code === 'PAYLOAD_TOO_LARGE', 'got ' + repBig.status);
+
+  /* 3d. Sync (cron) */
+  console.log('\n[/api/sync]');
+  const syncNoAuth = await call('GET', '/api/sync');
+  if (!h.cron || !h.cron.configured) {
+    check('sync returns 503 CRON_NOT_CONFIGURED without CRON_SECRET', syncNoAuth.status === 503 && syncNoAuth.data && syncNoAuth.data.code === 'CRON_NOT_CONFIGURED', 'got ' + syncNoAuth.status + ' ' + (syncNoAuth.data && syncNoAuth.data.code));
+  } else {
+    check('sync rejects missing secret with 401', syncNoAuth.status === 401 && syncNoAuth.data && syncNoAuth.data.code === 'UNAUTHORIZED', 'got ' + syncNoAuth.status);
+    const syncWrong = await call('GET', '/api/sync?secret=wrong-secret-value');
+    check('sync rejects wrong secret with 401', syncWrong.status === 401, 'got ' + syncWrong.status);
+    const syncOk = await call('POST', '/api/sync', {}, undefined, { 'x-cron-secret': envVal('CRON_SECRET') });
+    const s = syncOk.data || {};
+    check('sync runs with valid x-cron-secret (200 or honest 502) and reports summary', (syncOk.status === 200 || syncOk.status === 502) && typeof s.runId === 'string' && Array.isArray(s.portals) && s.portals.length === 14 && s.feeds && typeof s.stored === 'boolean', 'got ' + syncOk.status + ' ' + (s.code || ''));
+    check('sync reports stored:false + DB_NOT_CONFIGURED when no service DB', ENV.SUPABASE_SERVICE_ROLE_KEY ? true : (s.stored === false && s.db && s.db.code === 'DB_NOT_CONFIGURED'));
+  }
+  const syncDel = await call('DELETE', '/api/sync');
+  check('sync rejects DELETE with 405', syncDel.status === 405, 'got ' + syncDel.status);
+
+  /* 3e. Admin */
+  console.log('\n[/api/admin]');
+  const admGet = await call('GET', '/api/admin');
+  if (!h.admin || !h.admin.configured) {
+    check('admin returns 503 ADMIN_NOT_CONFIGURED without ADMIN_TOKEN', admGet.status === 503 && admGet.data && admGet.data.code === 'ADMIN_NOT_CONFIGURED', 'got ' + admGet.status + ' ' + (admGet.data && admGet.data.code));
+  } else {
+    check('admin rejects missing token with 401', admGet.status === 401 && admGet.data && admGet.data.code === 'UNAUTHORIZED', 'got ' + admGet.status);
+    const admWrong = await call('GET', '/api/admin?resource=overview', undefined, undefined, { 'x-admin-token': 'definitely-wrong-token' });
+    check('admin rejects wrong token with 401', admWrong.status === 401, 'got ' + admWrong.status);
+    const admOk = await call('GET', '/api/admin?resource=overview', undefined, undefined, { 'x-admin-token': envVal('ADMIN_TOKEN') });
+    const ov = admOk.data || {};
+    check('admin overview works with valid token and lists the 14-source catalog', admOk.status === 200 && ov.ok === true && Array.isArray(ov.catalog) && ov.catalog.length === 14 && ov.configured && typeof ov.configured.database === 'boolean', 'got ' + admOk.status + ' ' + (ov.code || ''));
+    const admBearer = await call('GET', '/api/admin?resource=overview', undefined, undefined, { 'authorization': 'Bearer ' + envVal('ADMIN_TOKEN') });
+    check('admin accepts Authorization: Bearer token too', admBearer.status === 200, 'got ' + admBearer.status);
+    const admBadAction = await call('POST', '/api/admin', { action: 'nope' }, undefined, { 'x-admin-token': envVal('ADMIN_TOKEN') });
+    check('admin rejects unknown action with 400', admBadAction.status === 400, 'got ' + admBadAction.status);
+    const admSources = await call('GET', '/api/admin?resource=sources', undefined, undefined, { 'x-admin-token': envVal('ADMIN_TOKEN') });
+    if (ENV.SUPABASE_SERVICE_ROLE_KEY) {
+      check('admin sources returns 200 or DB error when service DB configured', admSources.status === 200 || admSources.status === 502, 'got ' + admSources.status);
+    } else {
+      check('admin sources returns 503 DB_NOT_CONFIGURED without service DB', admSources.status === 503 && admSources.data && admSources.data.code === 'DB_NOT_CONFIGURED', 'got ' + admSources.status);
+    }
+    const admAdd = await call('POST', '/api/admin', { action: 'add-listing', title: 'x' }, undefined, { 'x-admin-token': envVal('ADMIN_TOKEN') });
+    if (ENV.SUPABASE_SERVICE_ROLE_KEY) {
+      check('admin add-listing validates input', admAdd.status === 400, 'got ' + admAdd.status);
+    } else {
+      check('admin write returns 503 DB_NOT_CONFIGURED without service DB', admAdd.status === 503, 'got ' + admAdd.status);
+    }
+  }
+  const admDel = await call('DELETE', '/api/admin');
+  check('admin rejects DELETE with 405', admDel.status === 405, 'got ' + admDel.status);
 
   /* 4. Portfolio publishing */
   console.log('\n[/api/portfolio]');
