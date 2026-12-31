@@ -169,6 +169,19 @@ Required checks: employer identity, original apply URL, safe URL (HTTPS, no cred
 
 `v2/writer.js` ships a transparent local engine (`window.RH2.writerLib`: `generate`, `suggestSkills`, `improveSentence`, `findWeakSentences`, `applyAccepted`) that produces summaries, objectives, experience/project bullets, about sections and skill lists **only from facts the user enters**, with explicit `[add a real metric…]` placeholders instead of invented numbers. The Improver flags weak openers, passive voice, first person, vague words, missing metrics and over-long sentences, with up to three rewrites and Accept/Reject. When `/api/health` reports an AI provider, the same form can optionally call `/api/ai` with keys kept server-side; failures fall back to the local engine.
 
+## Coding platform (Learn · Practice · DSA · Compiler · Dashboard)
+
+Added in V3.1 inside the same zero-build architecture (`coding/*.js`, routes registered with `RH2.register`):
+
+- `#/learn` — **Learn Programming**: 12 language tracks (C, C++, Java, Python, JavaScript, TypeScript, SQL, PHP, Go, Kotlin, Dart, Rust) × 24 topics, with real syntax kits, setup notes, exercises, quizzes and 6 guided projects.
+- `#/practice` — **Code Practice**: a curated set of **16 manually authored, tested problems** with full problem structure (I/O formats, constraints, samples, hidden tests, hints, editorial, complexity, JS + Python reference solutions). JavaScript is judged **locally in a sandboxed Web Worker** with a hard timeout; progress, submissions, bookmarks and streaks are stored in `rh-coding-v1` (and mirror to `code_progress` when signed in).
+- `#/dsa` — **DSA Mastery**: all **40 syllabus topics** with introductions, real-world use, steps, pseudocode, key implementations, complexity, common mistakes and revision notes, plus links to related problems. The 0–10,000 scale is an internal progression scale, not an objective score.
+- `#/compiler` — **Online Compiler**: JavaScript runs in the browser worker; the other 11 languages run through `POST /api/run`, a rate-limited proxy to an isolated **Judge0-compatible** engine (`JUDGE0_URL`, optional `JUDGE0_API_KEY`/`JUDGE0_API_HOST`). Untrusted code never runs on the Vercel app server. Without Judge0 the UI says so honestly.
+- `#/library` — **Study Library & Interview Kit**: searchable index of every lesson, DSA topic, problem and project plus 31 original interview Q&A, with real Markdown note downloads.
+- `#/coding` — **Developer Coding Dashboard**: solved/attempted/accuracy/streak stats, language and DSA progress, daily challenge, recent submissions and career links back to the Resume Builder and Jobs.
+
+**Content honesty:** the 5,000 programming and 10,000 DSA targets are **not** faked. The published set is small but verified; the scalable content model is in `supabase/migrations/2026-12-31-coding-platform.sql` (`programming_languages`, `programming_courses`, `programming_lessons`, `programming_problems`, `dsa_topics`, `dsa_problems`, `test_cases`, `code_submissions`, `compiler_languages`, `learning_progress`, `user_bookmarks`, `study_materials`, `coding_challenges`, `interview_questions`) with indexes, versioning, RLS and owner-only progress policies. New problems should be inserted as `quality_status='verified'` with passing `test_cases`; the admin content-management UI is the next planned layer over these tables.
+
 ## Local development
 
 Requires Node.js 18+ (no `npm install` needed — there are zero dependencies).

@@ -336,7 +336,7 @@
             : '<p class="cd-muted">No submissions yet. Solve your first problem to see history here.</p>') +
         '</div>' +
       '</div><aside class="cd-dash-side">' +
-        '<div class="cd-card"><h3>DSA Mastery</h3><div class="cd-big-progress"><strong>' + Math.round(100 * dsaN / DSA.length) + '%</strong><div class="cd-progress-bar"><i style="width:' + Math.round(100 * dsaN / DSA.length) + '%"></i></div></div><p class="cd-muted">' + dsaN + ' of ' + DSA.length + ' topics studied.</p><a class="btn btn-secondary btn-sm" href="#/dsa">Open DSA roadmap</a></div>' +
+        '<div class="cd-card"><h3>DSA Mastery</h3><div class="cd-big-progress"><strong>' + Math.round(100 * dsaN / DSA.length) + '%</strong><div class="cd-progress-bar"><i style="width:' + Math.round(100 * dsaN / DSA.length) + '%"></i></div></div><p class="cd-muted">' + dsaN + ' of ' + DSA.length + ' topics studied.</p><a class="btn btn-secondary btn-sm" href="#/dsa">Open DSA roadmap</a> <a class="btn btn-secondary btn-sm" href="#/library">Study library &amp; interview kit</a></div>' +
         '<div class="cd-card"><h3>Career connection</h3><ul class="cd-check-list"><li>Solved problems build <strong>algorithmic skills</strong> for your resume.</li><li>Add finished projects from Learn to your Resume Builder.</li><li>Job descriptions link required skills to matching DSA topics.</li><li>Verified internships reward strong fundamentals.</li></ul><a class="btn btn-secondary btn-sm" href="#editor">Add skills to resume</a> <a class="btn btn-secondary btn-sm" href="#/jobs">Browse jobs</a></div>' +
       '</aside></div></div>';
   }
