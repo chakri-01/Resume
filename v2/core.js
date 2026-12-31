@@ -308,6 +308,28 @@
     if (name === 'home') {
       qsa('.v2-view').forEach(v => { v.hidden = true; });
       if (app) app.hidden = true;
+      const isLandingAnchor = r.anchor === 'top' || r.anchor === 'landing' || (r.anchor && document.getElementById(r.anchor));
+      if (!isLandingAnchor) {
+        /* Default home = premium dashboard (real user data). Landing page is at #top / #landing. */
+        document.body.classList.add('v2-route');
+        if (app) app.hidden = false;
+        if (main) main.hidden = true;
+        const view = qsa('.v2-view[data-view="dashboard"]')[0];
+        if (view) {
+          view.hidden = false;
+          try { RH2.routes['dashboard'].show(view, r.params, prev === 'dashboard'); } catch (e) { console.error('[RH2 route dashboard]', e); }
+        }
+        document.title = 'Dashboard · ResumeHealth';
+        qsa('[data-nav]').forEach(a => { const on = a.dataset.nav === 'dashboard'; a.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+        const changed = prev !== 'dashboard';
+        currentName = 'dashboard';
+        closeDrawer();
+        window.scrollTo(0, 0);
+        RH2.emit('route', { name: 'dashboard-premium', params: r.params });
+        return;
+      }
+      /* Landing page route (#top, #landing, or empty with no anchor) */
+      if (app) app.hidden = true;
       if (main) main.hidden = false;
       document.body.classList.remove('v2-route');
       if (prev && prev !== 'home' && RH2.routes[prev] && RH2.routes[prev].hide) { try { RH2.routes[prev].hide(); } catch (e) { /* ignore */ } }
