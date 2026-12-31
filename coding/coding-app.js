@@ -168,7 +168,7 @@
       '</div>' +
       '<div class="cd-pd-right"><div class="cd-editor-card">' +
         '<div class="cd-editor-bar"><span class="cd-dot r"></span><span class="cd-dot y"></span><span class="cd-dot g"></span><strong>solution.js</strong><span class="cd-editor-hint">JavaScript · local sandbox</span></div>' +
-        '<textarea id="cd-code" class="cd-codearea" spellcheck="false" autocapitalize="off" autocomplete="off">' + esc(draft) + '</textarea>' +
+        '<div id="cd-monaco-practice" class="cd-monaco-container"></div>' +
         '<div class="cd-editor-actions"><button type="button" class="btn btn-secondary btn-sm" id="cd-run">▶ Run tests</button><button type="button" class="btn btn-primary btn-sm" id="cd-submit">Submit</button><button type="button" class="btn btn-ghost btn-sm" id="cd-format">Format</button><button type="button" class="btn btn-ghost btn-sm" id="cd-reset">Reset</button><a class="btn btn-ghost btn-sm" id="cd-compiler-link" href="#/compiler?lang=javascript">Compiler ↗</a></div>' +
         '<div id="cd-results" class="cd-results" aria-live="polite">' + (state.practice.results ? resultsHtml(state.practice.results) : '<p class="cd-results-hint">Run sample tests, then Submit to run all ' + p.tests.length + ' cases (including hidden ones).</p>') + '</div>' +
       '</div></div></div></div>';
@@ -184,8 +184,7 @@
   }
 
   async function runProblem(p, submit) {
-    const codeEl = document.getElementById('cd-code');
-    const code = codeEl ? codeEl.value : getDraft(p);
+    const code = monacoEditor ? monacoEditor.getValue() : (state.practice.code || getDraft(p));
     setDraft(p.id, code);
     const box = document.getElementById('cd-results');
     if (box) box.innerHTML = '<div class="cd-mini-loading">Running tests in sandbox…</div>';
@@ -451,12 +450,29 @@
       if (star) { C.toggleStar(p.id); star.classList.toggle('on', C.isStarred(p.id)); star.textContent = C.isStarred(p.id) ? '★ Saved' : '★ Bookmark'; return; }
       if (e.target.closest('#cd-run')) { await runProblem(p, false); return; }
       if (e.target.closest('#cd-submit')) { await runProblem(p, true); return; }
-      if (e.target.closest('#cd-format')) { const a = document.getElementById('cd-code'); if (a) a.value = C.formatCode(a.value, 'javascript'); return; }
-      if (e.target.closest('#cd-reset')) { const a = document.getElementById('cd-code'); if (a) { a.value = p.starter || ''; setDraft(p.id, a.value); } state.practice.results = null; const r = document.getElementById('cd-results'); if (r) r.innerHTML = '<p class="cd-results-hint">Reset to starter code.</p>'; return; }
+      if (e.target.closest('#cd-format')) {
+        if (monacoEditor) { monacoEditor.getAction('editor.action.formatDocument').run(); }
+        return;
+      }
+      if (e.target.closest('#cd-reset')) {
+        if (monacoEditor) { monacoEditor.setValue(p.starter || ''); monacoEditor.focus(); }
+        state.practice.code = p.starter || '';
+        state.practice.results = null;
+        const r = document.getElementById('cd-results');
+        if (r) r.innerHTML = '<p class="cd-results-hint">Reset to starter code.</p>';
+        return;
+      }
     };
-    /* Tab clicks are handled above; keep textarea draft on input */
-    const code = document.getElementById('cd-code');
-    if (code) code.addEventListener('input', RH2.debounce(() => setDraft(p.id, code.value), 400));
+    /* Initialize Monaco Editor for practice */
+    initMonaco('cd-monaco-practice', state.practice.code || p.starter || '', 'javascript')
+      .then(() => {
+        if (monacoEditor) {
+          monacoEditor.onDidChangeModelContent(() => {
+            state.practice.code = monacoEditor.getValue();
+          });
+        }
+      })
+      .catch(err => console.error('Monaco practice init failed:', err));
   }
   function bindProblemTabsOnly() { /* content replaced; main view.onclick still handles via delegation on view */ }
 
