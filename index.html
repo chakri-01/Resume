@@ -30,6 +30,8 @@
   <link rel="stylesheet" href="v2/writer-ui.css">
   <link rel="stylesheet" href="v2/admin-ui.css">
   <link rel="stylesheet" href="coding/coding-ui.css">
+  <!-- Monaco Editor (loaded from CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/editor/editor.main.css">
   <link rel="stylesheet" href="css/premium.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"ResumeHealth","url":"https://resumehealth.vercel.app/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free resume builder with 20 designs, AI resume writer, AI resume analyzer, ATS checker, job description matcher, cover letter generator, interview preparation, portfolio generator, skill gap analyzer, verified jobs and internships portal, and career dashboard.","author":{"@type":"Person","name":"B.chakraphanidhar","email":"chakraphanidharbellani@gmail.com"}}
@@ -1289,6 +1291,28 @@
   <script src="v2/tools2.js"></script>
   <script src="v2/writer.js"></script>
   <script src="v2/admin.js"></script>
+  <!-- Monaco Editor loader (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/loader.js"></script>
+  <script>
+    window.MonacoEnvironment = {
+      baseUrl: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs',
+      getWorkerUrl: function (moduleId, label) {
+        if (label === 'editorWorkerService') {
+          return 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/editor/editor.worker.js';
+        }
+        if (label === 'cssWorkerService') {
+          return 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/language/css/css.worker.js';
+        }
+        if (label === 'htmlWorkerService') {
+          return 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/language/html/html.worker.js';
+        }
+        if (label === 'typescriptWorkerService' || label === 'javascriptWorkerService') {
+          return 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/language/typescript/ts.worker.js';
+        }
+        return 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs/editor/editor.worker.js';
+      }
+    };
+  </script>
   <script src="coding/coding-core.js"></script>
   <script src="coding/coding-problems.js"></script>
   <script src="coding/coding-dsa.js"></script>

@@ -15,8 +15,9 @@
   C.LANGUAGES = [
     { id: 'c', name: 'C', ext: 'c', judge0: 50, runnable: 'server', color: '#2b6cb0' },
     { id: 'cpp', name: 'C++', ext: 'cpp', judge0: 54, runnable: 'server', color: '#00599c' },
+    { id: 'csharp', name: 'C#', ext: 'cs', judge0: 52, runnable: 'server', color: '#68217a' },
     { id: 'java', name: 'Java', ext: 'java', judge0: 62, runnable: 'server', color: '#b07219' },
-    { id: 'python', name: 'Python', ext: 'py', judge0: 71, runnable: 'server', color: '#3572A5' },
+    { id: 'python', name: 'Python 3', ext: 'py', judge0: 71, runnable: 'server', color: '#3572A5' },
     { id: 'javascript', name: 'JavaScript', ext: 'js', judge0: 63, runnable: 'local', color: '#d4b830' },
     { id: 'typescript', name: 'TypeScript', ext: 'ts', judge0: 74, runnable: 'server', color: '#3178c6' },
     { id: 'sql', name: 'SQL (SQLite)', ext: 'sql', judge0: 82, runnable: 'server', color: '#e38c00' },

@@ -254,6 +254,48 @@
     rust: 'fn main(){ println!("Hello from Rust!"); }'
   };
 
+  let monacoEditor = null;
+  let monacoModel = null;
+
+  function getMonacoLanguageId(langId) {
+    const m = {
+      javascript: 'javascript', typescript: 'typescript', python: 'python',
+      java: 'java', c: 'c', cpp: 'cpp', csharp: 'csharp', php: 'php',
+      go: 'go', kotlin: 'kotlin', dart: 'dart', rust: 'rust', sql: 'sql'
+    };
+    return m[langId] || 'javascript';
+  }
+
+  async function initMonaco(containerId, code, languageId) {
+    return new Promise((resolve, reject) => {
+      if (window.monaco) {
+        createEditor();
+        return;
+      }
+      window.require = window.require || {};
+      window.require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.47.0/min/vs' } });
+      window.require(['vs/editor/editor.main'], createEditor, (err) => reject(err));
+      function createEditor() {
+        const container = document.getElementById(containerId);
+        if (!container) { reject(new Error('Container not found')); return; }
+        const model = monaco.editor.createModel(code, getMonacoLanguageId(languageId));
+        const editor = monaco.editor.create(container, {
+          model: model,
+          theme: document.documentElement.dataset.theme === 'dark' ? 'vs-dark' : 'light',
+          automaticLayout: true,
+          fontSize: 13,
+          lineNumbers: 'on',
+          minimap: { enabled: false },
+          wordWrap: 'on',
+          scrollBeyondLastLine: false,
+        });
+        monacoEditor = editor;
+        monacoModel = model;
+        resolve(editor);
+      }
+    });
+  }
+
   function compilerView(params) {
     const cs = state.compiler;
     cs.lang = (params && params.get('lang')) || cs.lang || 'javascript';
@@ -263,7 +305,7 @@
       '<div class="cd-compiler-grid"><div class="cd-editor-card big">' +
         '<div class="cd-editor-bar"><select id="cd-clang" class="cd-lang-select">' + C.LANGUAGES.map(l => '<option value="' + l.id + '"' + (cs.lang === l.id ? ' selected' : '') + '>' + esc(l.name) + (l.runnable === 'local' ? ' · local' : ' · server') + '</option>').join('') + '</select>' +
         '<span class="cd-engine-ver" id="cd-engine-ver">' + (cs.lang === 'javascript' ? 'Browser Worker · 4s limit' : 'Judge0 engine · configured server-side') + '</span></div>' +
-        '<textarea id="cd-ccode" class="cd-codearea tall" spellcheck="false" autocapitalize="off" autocomplete="off">' + esc(cs.code) + '</textarea>' +
+        '<div id="cd-monaco" class="cd-monaco-container"></div>' +
         '<div class="cd-editor-actions"><button class="btn btn-primary btn-sm" id="cd-crun">▶ Run</button><button class="btn btn-secondary btn-sm" id="cd-cfmt">Format</button><button class="btn btn-ghost btn-sm" id="cd-creset">Reset</button><button class="btn btn-ghost btn-sm" id="cd-cdownload">Download</button><button class="btn btn-ghost btn-sm" id="cd-csave">Save</button></div>' +
         '<label class="cd-stdin"><span>Standard input (stdin)</span><textarea id="cd-cstdin" rows="3" placeholder="Input passed to the program…">' + esc(cs.stdin) + '</textarea></label>' +
       '</div>' +
@@ -274,9 +316,10 @@
 
   async function runCompiler() {
     const langSel = document.getElementById('cd-clang');
-    const codeEl = document.getElementById('cd-ccode');
     const stdinEl = document.getElementById('cd-cstdin');
-    const lang = langSel.value; const code = codeEl.value; const stdin = stdinEl.value;
+    const lang = langSel.value;
+    const code = monacoEditor ? monacoEditor.getValue() : (document.getElementById('cd-ccode') ? document.getElementById('cd-ccode').value : '');
+    const stdin = stdinEl.value;
     state.compiler.lang = lang; state.compiler.code = code; state.compiler.stdin = stdin;
     const out = document.getElementById('cd-cout'), err = document.getElementById('cd-cerr'), meta = document.getElementById('cd-cmeta');
     out.textContent = 'Running…'; err.textContent = ''; meta.textContent = '';
@@ -431,18 +474,79 @@
 
   RH2.register('compiler', {
     title: 'Online Compiler',
-    show(view, params) { mount(view, compilerView(params)); bindCompiler(view); }
+    show(view, params) {
+      mount(view, compilerView(params));
+      bindCompiler(view);
+      initMonaco('cd-monaco', state.compiler.code || TEMPLATES[state.compiler.lang] || TEMPLATES.javascript, state.compiler.lang)
+        .then(() => {})
+        .catch(err => console.error('Monaco init failed:', err));
+    }
   });
   function bindCompiler(view) {
+    const langSel = document.getElementById('cd-clang');
+    const codeArea = document.getElementById('cd-monaco');
+    const stdinEl = document.getElementById('cd-cstdin');
+
     view.onclick = async e => {
       if (e.target.closest('#cd-crun')) { await runCompiler(); return; }
-      if (e.target.closest('#cd-cfmt')) { const a = document.getElementById('cd-ccode'); if (a) a.value = C.formatCode(a.value, document.getElementById('cd-clang').value); return; }
-      if (e.target.closest('#cd-creset')) { const l = document.getElementById('cd-clang').value; const a = document.getElementById('cd-ccode'); if (a) a.value = TEMPLATES[l] || ''; return; }
-      if (e.target.closest('#cd-cdownload')) { const l = C.learnLangById(document.getElementById('cd-clang').value); C.download(document.getElementById('cd-ccode').value, 'main.' + l.ext, 'text/plain'); return; }
-      if (e.target.closest('#cd-csave')) { const name = window.prompt('Save this code as:', state.compiler.name || 'my-code'); if (name) { C.saveCode(name, document.getElementById('cd-ccode').value, document.getElementById('cd-clang').value); state.compiler.name = name; toast('Saved in this browser.', 'success'); } return; }
+      if (e.target.closest('#cd-cfmt')) {
+        if (monacoEditor) { monacoEditor.getAction('editor.action.formatDocument').run(); }
+        return;
+      }
+      if (e.target.closest('#cd-creset')) {
+        const l = document.getElementById('cd-clang').value;
+        const template = TEMPLATES[l] || '';
+        if (monacoEditor) { monacoEditor.setValue(template); monacoEditor.focus(); }
+        state.compiler.code = template;
+        return;
+      }
+      if (e.target.closest('#cd-cdownload')) {
+        const l = C.learnLangById(document.getElementById('cd-clang').value);
+        const code = monacoEditor ? monacoEditor.getValue() : '';
+        C.download(code, 'main.' + l.ext, 'text/plain');
+        return;
+      }
+      if (e.target.closest('#cd-csave')) {
+        const name = window.prompt('Save this code as:', state.compiler.name || 'my-code');
+        if (name) {
+          const code = monacoEditor ? monacoEditor.getValue() : '';
+          C.saveCode(name, code, document.getElementById('cd-clang').value);
+          state.compiler.name = name;
+          toast('Saved in this browser.', 'success');
+        }
+        return;
+      }
     };
-    const lang = document.getElementById('cd-clang');
-    if (lang) lang.addEventListener('change', () => { state.compiler.lang = lang.value; state.compiler.code = TEMPLATES[lang.value] || ''; state.compiler._lang = lang.value; state.compiler.out = null; mount(view, compilerView(new URLSearchParams('lang=' + lang.value))); bindCompiler(view); });
+
+    if (langSel) {
+      langSel.addEventListener('change', async () => {
+        const l = langSel.value;
+        state.compiler.lang = l;
+        if (monacoEditor && monacoModel) {
+          monacoEditor.setValue(TEMPLATES[l] || '');
+          monaco.editor.setModelLanguage(monacoModel, getMonacoLanguageId(l));
+          monacoEditor.focus();
+        }
+        state.compiler.code = TEMPLATES[l] || '';
+        state.compiler._lang = l;
+        state.compiler.out = null;
+        const out = document.getElementById('cd-cout');
+        const err = document.getElementById('cd-cerr');
+        const meta = document.getElementById('cd-cmeta');
+        if (out) out.textContent = 'Click Run to see output…';
+        if (err) err.textContent = '';
+        if (meta) meta.textContent = '';
+        const eng = document.getElementById('cd-engine-ver');
+        if (eng) eng.textContent = (l === 'javascript' ? 'Browser Worker · 4s limit' : 'Judge0 engine · configured server-side');
+      });
+    }
+
+    // Track Monaco editor changes
+    if (monacoEditor) {
+      monacoEditor.onDidChangeModelContent(() => {
+        state.compiler.code = monacoEditor.getValue();
+      });
+    }
   }
 
   RH2.register('coding', { title: 'Coding Dashboard', show(view) { mount(view, codingDashboard()); } });

@@ -13,7 +13,7 @@ const { fail, readFail, readJson, json, rateLimit, clientIp } = require('./_lib'
    browser still runs JavaScript locally in a sandboxed Web Worker. */
 
 const LANG_IDS = {
-  c: 50, cpp: 54, java: 62, python: 71, javascript: 63, typescript: 74,
+  c: 50, cpp: 54, csharp: 52, java: 62, python: 71, javascript: 63, typescript: 74,
   php: 68, go: 60, kotlin: 78, dart: 91, rust: 73, sql: 82
 };
 const MAX_CODE = 20000;

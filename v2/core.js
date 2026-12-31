@@ -203,6 +203,10 @@
       });
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', m === 'dark' ? '#0b1620' : '#0b1f2a');
+      // Sync Monaco Editor theme
+      if (window.monaco) {
+        window.monaco.editor.setTheme(m === 'dark' ? 'vs-dark' : 'vs');
+      }
       RH2.emit('theme', m);
     },
     set(mode) { theme.apply(mode); },
