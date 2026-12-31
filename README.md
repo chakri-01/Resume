@@ -182,6 +182,30 @@ Added in V3.1 inside the same zero-build architecture (`coding/*.js`, routes reg
 
 **Content honesty:** the 5,000 programming and 10,000 DSA targets are **not** faked. The published set is small but verified; the scalable content model is in `supabase/migrations/2026-12-31-coding-platform.sql` (`programming_languages`, `programming_courses`, `programming_lessons`, `programming_problems`, `dsa_topics`, `dsa_problems`, `test_cases`, `code_submissions`, `compiler_languages`, `learning_progress`, `user_bookmarks`, `study_materials`, `coding_challenges`, `interview_questions`) with indexes, versioning, RLS and owner-only progress policies. New problems should be inserted as `quality_status='verified'` with passing `test_cases`; the admin content-management UI is the next planned layer over these tables.
 
+## Local development with secure code execution
+
+The Compiler runs JavaScript locally in a sandboxed Web Worker with a hard timeout. For the other 11 languages it calls `POST /api/run`, which forwards to an isolated **Judge0 CE** execution engine. Code is never executed on the Vercel application server.
+
+### Run Judge0 CE locally (Docker)
+
+```bash
+# from the project root
+docker-compose up -d
+```
+
+This starts Judge0 CE, PostgreSQL and Redis on `http://localhost:2358`. Then set:
+
+```bash
+# .env
+JUDGE0_URL=http://localhost:2358
+JUDGE0_API_KEY=
+JUDGE0_API_HOST=
+```
+
+Restart the dev server (`node scripts/dev-server.js`) and open `#/compiler?lang=python` — Python, C++, Java, Go, Rust, etc. will now execute through the engine with CPU, memory and timeout limits enforced by Judge0.
+
+Without `JUDGE0_URL` the endpoint returns `503 RUNNER_NOT_CONFIGURED` and the UI tells the user JavaScript still works locally.
+
 ## Local development
 
 Requires Node.js 18+ (no `npm install` needed — there are zero dependencies).

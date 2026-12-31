@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  judge0:
+    image: judge0/judge0-ce:1.13.0
+    container_name: resumehealth-judge0
+    ports:
+      - "2358:2358"
+    environment:
+      - DATABASE_HOST=judge0-db
+      - DATABASE_NAME=judge0
+      - DATABASE_USER=judge0
+      - DATABASE_PASSWORD=judge0
+      - REDIS_HOST=judge0-redis
+    depends_on:
+      - judge0-db
+      - judge0-redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2358/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  judge0-db:
+    image: postgres:15-alpine
+    container_name: resumehealth-judge0-db
+    environment:
+      - POSTGRES_DB=judge0
+      - POSTGRES_USER=judge0
+      - POSTGRES_PASSWORD=judge0
+    volumes:
+      - judge0-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  judge0-redis:
+    image: redis:7-alpine
+    container_name: resumehealth-judge0-redis
+    restart: unless-stopped
+
+volumes:
+  judge0-db-data:
